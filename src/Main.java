@@ -23,7 +23,7 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-1   ab.txt");
+            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-1ab.txt");
 
             Program p = new Program(reader.getWorldSize(), 800, 200);
             World w = p.getWorld();

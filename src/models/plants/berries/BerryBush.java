@@ -28,7 +28,9 @@ public abstract class BerryBush implements Actor, Consumable, DynamicDisplayInfo
         }
     }
 
-
+    public boolean isRipe() {
+        return this.stage == Berry.RIPE;
+    }
 
     @Override
     public double getEnergyValue() {

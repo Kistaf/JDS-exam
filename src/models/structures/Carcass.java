@@ -3,6 +3,7 @@ package models.structures;
 import interfaces.Consumable;
 import itumulator.simulator.Actor;
 import itumulator.world.World;
+import models.animals.Bear;
 import models.animals.Wolf;
 
 import java.util.List;
@@ -49,6 +50,6 @@ public class Carcass implements Actor, Consumable {
 
     @Override
     public List<Object> consumableBy() {
-        return List.of(Wolf.class);
+        return List.of(Wolf.class, Bear.class);
     }
 }

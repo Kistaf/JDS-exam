@@ -23,9 +23,9 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-1ab.txt");
+            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/wolfFile.txt");
 
-            Program p = new Program(reader.getWorldSize(), 800, 1200);
+            Program p = new Program(reader.getWorldSize(), 800, 100);
             World w = p.getWorld();
 
             DisplayInformation d1 = new DisplayInformation(Color.green, "grass");

@@ -12,6 +12,7 @@ public class Carcass implements Actor, Consumable {
     private int energy;
     private int spoilRate;
     private final int consumeEnergy = 10;
+    private boolean isInfected;
 
     public Carcass(int startEnergy){
         energy = startEnergy;
@@ -23,6 +24,7 @@ public class Carcass implements Actor, Consumable {
         this.spoilRate = spoilRate;
     }
 
+
     @Override
     public void act(World world)
     {
@@ -32,6 +34,11 @@ public class Carcass implements Actor, Consumable {
 
     private void decreaseEnergy(int decreaseBy){
         this.energy = Math.max(0, this.energy - decreaseBy);
+    }
+
+
+    public void setInfected() {
+        this.isInfected = true;
     }
 
     @Override

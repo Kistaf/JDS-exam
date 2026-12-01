@@ -83,12 +83,12 @@ public abstract class Animal implements Actor {
             location = world.getCurrentLocation();
         }
         world.delete(this);
-        spawnCarcass(world, location);
+        spawnCarcass(world, (int) this.maxEnergy(), location);
     }
 
-    protected void spawnCarcass(World world, Location location){
+    protected void spawnCarcass(World world, int startingEnegy, Location location){
         if(location == null) return;
-        Carcass carcass = new Carcass(50);
+        Carcass carcass = new Carcass(startingEnegy);
         world.setTile(location, carcass);
     }
 

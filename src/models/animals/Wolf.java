@@ -126,7 +126,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      *
      * @param world the world in which the wolf needs to act.
      */
-    private void performWolfDenDayTasks(World world){
+    public void performWolfDenDayTasks(World world){
         if (canReproduce() && getFertileWolfs().size() >= 1){
             CollectionUtils.randomListElement(getFertileWolfs()).performReproduction(world);
             decreaseEnergy(REPRODUCTION_ENERGY);

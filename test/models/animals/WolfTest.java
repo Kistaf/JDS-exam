@@ -217,7 +217,7 @@ class WolfTest {
         w.setTile(w.getCurrentLocation(), wolf2);
         wolf2.performEnterDen(w);
 
-        wolf1.performReproduction(w);
+        wolf1.performWolfDenDayTasks(w);
 
         assertEquals(wolf1.maxEnergy() * 0.75, wolf1.energy);
         assertEquals(wolf2.maxEnergy() * 0.75, wolf2.energy);

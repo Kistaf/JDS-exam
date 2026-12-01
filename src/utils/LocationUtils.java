@@ -52,6 +52,7 @@ public class LocationUtils {
         return null;
     }
 
+
     public static Location slowRandomFreeTile(World world){
         List<Location> possibleLocations = new ArrayList<>();
         int worldSize = world.getSize();
@@ -84,7 +85,7 @@ public class LocationUtils {
         return best;
     }
 
-    private static double dist2(Location from, Location to) {
+    public static double dist2(Location from, Location to) {
         int dx = from.getX() - to.getX();
         int dy = from.getY() - to.getY();
         return dx * dx + dy * dy;

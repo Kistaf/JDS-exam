@@ -1,7 +1,5 @@
 package models.animals;
 
-import itumulator.executable.DisplayInformation;
-import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
@@ -106,6 +104,14 @@ public abstract class Animal implements Actor {
         Set<Animal> same = new HashSet<>();
         for (Animal animal : world.getAll(Animal.class, world.getSurroundingTiles(location, radius))) {
             if (animal != this && animal.getClass() == getClass()) same.add(animal);
+        }
+        return same;
+    }
+
+    protected Set<Animal> differentSpeciesNearby(World world, Location location) {
+        Set<Animal> same = new HashSet<>();
+        for (Animal animal : world.getAll(Animal.class, world.getSurroundingTiles(location))) {
+            if (animal != this && animal.getClass() != getClass()) same.add(animal);
         }
         return same;
     }

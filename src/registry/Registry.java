@@ -1,5 +1,6 @@
 package registry;
 
+import com.sun.source.tree.CaseTree;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.animals.Bear;
@@ -9,6 +10,7 @@ import models.animals.WolfPack;
 import models.plants.Grass;
 import models.plants.berries.BlueberryBush;
 import models.plants.berries.RaspberryBush;
+import models.structures.Carcass;
 import models.structures.RabbitHole;
 import models.utils.ThemeReaderEntity;
 import utils.LocationUtils;
@@ -69,6 +71,13 @@ public class Registry {
                     else if (entity.getName().equalsIgnoreCase("burrow")) {
                         RabbitHole rabbitHole = new RabbitHole();
                         world.setTile(randomLoc, rabbitHole);
+                    }
+                    else if (entity.getName().equalsIgnoreCase("carcass")) {
+                        Carcass carcass = new Carcass(50);
+                        if (entity.getVariant() != null && entity.getVariant().equalsIgnoreCase("fungi")) {
+                            carcass.setInfected();
+                        }
+                        world.setTile(randomLoc, carcass);
                     }
                 }
             }

@@ -5,10 +5,13 @@ import itumulator.simulator.Actor;
 import itumulator.world.World;
 import models.animals.Bear;
 import models.animals.Wolf;
+import models.plants.Fungi;
+import utils.NumberUtils;
 
 import java.util.List;
 
 public class Carcass implements Actor, Consumable {
+    private int maxEnergy;
     private int energy;
     private int spoilRate;
     private final int consumeEnergy = 10;
@@ -16,11 +19,13 @@ public class Carcass implements Actor, Consumable {
 
     public Carcass(int startEnergy){
         energy = startEnergy;
+        this.maxEnergy = startEnergy;
         spoilRate = 1;
     }
 
     public Carcass(int startEnergy, int spoilRate){
         energy = startEnergy;
+        this.maxEnergy = startEnergy;
         this.spoilRate = spoilRate;
     }
 
@@ -52,6 +57,10 @@ public class Carcass implements Actor, Consumable {
     public void consume(World world) {
         if(energy <= 0){
             world.delete(this);
+            if (NumberUtils.chancePercentage(20) || this.isInfected) {
+                Fungi fungi = new Fungi(this.maxEnergy);
+                world.setTile(world.getCurrentLocation(), fungi);
+            }
         }
     }
 

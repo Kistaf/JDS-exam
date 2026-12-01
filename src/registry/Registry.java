@@ -74,7 +74,7 @@ public class Registry {
                     }
                     else if (entity.getName().equalsIgnoreCase("carcass")) {
                         Carcass carcass = new Carcass(50);
-                        if (entity.getVariant().equalsIgnoreCase("fungi")) {
+                        if (entity.getVariant() != null && entity.getVariant().equalsIgnoreCase("fungi")) {
                             carcass.setInfected();
                         }
                         world.setTile(randomLoc, carcass);

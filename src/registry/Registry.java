@@ -43,11 +43,9 @@ public class Registry {
                     if (entity.getName().equalsIgnoreCase("bear")) {
                         Location predefinedLoc = entity.getLocation();
                         if (predefinedLoc == null) {
-                            Bear bear = new Bear();
-                            world.setTile(randomLoc, bear);
+                            world.setTile(randomLoc, new Bear(randomLoc));
                         } else {
-                            Bear bear = new Bear(randomLoc);
-                            world.setTile(randomLoc, bear);
+                            world.setTile(predefinedLoc, new Bear(predefinedLoc));
                         }
                     }
                     else if (entity.getName().equalsIgnoreCase("rabbit")) {

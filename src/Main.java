@@ -17,7 +17,7 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/tf3-1a.txt");
+            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-6a.txt");
 
             Program p = new Program(reader.getWorldSize(), 800, 200);
             World w = p.getWorld();

@@ -2,6 +2,7 @@ package registry;
 
 import itumulator.world.Location;
 import itumulator.world.World;
+import models.animals.Bear;
 import models.animals.Rabbit;
 import models.animals.Wolf;
 import models.animals.WolfPack;
@@ -40,9 +41,9 @@ public class Registry {
                     if (entity.getName().equalsIgnoreCase("bear")) {
                         Location predefinedLoc = entity.getLocation();
                         if (predefinedLoc == null) {
-                            // use randomLoc
+                            world.setTile(randomLoc, new Bear(randomLoc));
                         } else {
-                            // use predefinedLoc
+                            world.setTile(predefinedLoc, new Bear(predefinedLoc));
                         }
                     }
                     else if (entity.getName().equalsIgnoreCase("rabbit")) {

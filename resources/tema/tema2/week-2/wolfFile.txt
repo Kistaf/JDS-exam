@@ -1,5 +1,2 @@
-20
-wolf 100
-wolf 100
-wolf 100
-wolf 100
+1
+wolf 1

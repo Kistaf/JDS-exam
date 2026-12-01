@@ -108,6 +108,14 @@ public abstract class Animal implements Actor {
         return same;
     }
 
+    protected Set<Animal> differentSpeciesNearby(World world, Location location) {
+        Set<Animal> same = new HashSet<>();
+        for (Animal animal : world.getAll(Animal.class, world.getSurroundingTiles(location))) {
+            if (animal != this && animal.getClass() != getClass()) same.add(animal);
+        }
+        return same;
+    }
+
 
 
 

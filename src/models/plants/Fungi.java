@@ -1,5 +1,6 @@
 package models.plants;
 
+import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
@@ -12,7 +13,7 @@ import utils.NumberUtils;
 import java.awt.*;
 import java.util.List;
 
-public class Fungi implements Actor, DynamicDisplayInformationProvider, NonBlocking {
+public class Fungi implements Actor, DynamicDisplayInformationProvider, NonBlocking, NonBlockingDestroyable {
     private double energy;
     private final int SEARCH_RADIUS = 3;
 

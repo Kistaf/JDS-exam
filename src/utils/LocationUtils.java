@@ -24,6 +24,14 @@ public class LocationUtils {
         return CollectionUtils.randomSetElement(emptySurroundings);
     }
 
+    public static Location randomSurroundingNonBlockingFreeTile(World world) {
+        Location currentLoc = world.getCurrentLocation();
+        Set<Location> emptyNonBlockingLocations = world.getSurroundingTiles(currentLoc).stream()
+                .filter(loc -> world.getNonBlocking(loc) == null)
+                .collect(Collectors.toSet());
+        return CollectionUtils.randomSetElement(emptyNonBlockingLocations);
+    }
+
     public static Set<Location> completeFreeSurroundingTiles(World world) {
         Location currentLoc = world.getCurrentLocation();
         Set<Location> surroundingTiles = world.getSurroundingTiles(currentLoc);
@@ -89,5 +97,11 @@ public class LocationUtils {
         int dx = from.getX() - to.getX();
         int dy = from.getY() - to.getY();
         return dx * dx + dy * dy;
+    }
+
+    public static Location computeNextBestTile(World world, Location from, Location to) {
+        Location bestNextTile = greedyBest(world, from, to);
+        if (bestNextTile == null || !world.isTileEmpty(bestNextTile)) return null;
+        return bestNextTile;
     }
 }

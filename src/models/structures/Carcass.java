@@ -2,10 +2,12 @@ package models.structures;
 
 import interfaces.Consumable;
 import itumulator.simulator.Actor;
+import itumulator.world.Location;
 import itumulator.world.World;
 import models.animals.Bear;
 import models.animals.Wolf;
 import models.plants.Fungi;
+import utils.LocationUtils;
 import utils.NumberUtils;
 
 import java.util.List;
@@ -13,28 +15,23 @@ import java.util.List;
 public class Carcass implements Actor, Consumable {
     private int maxEnergy;
     private int energy;
-    private int spoilRate;
-    private final int consumeEnergy = 10;
+    private final int consumeEnergy = 5;
     private boolean isInfected;
 
     public Carcass(int startEnergy){
         energy = startEnergy;
         this.maxEnergy = startEnergy;
-        spoilRate = 1;
     }
 
     public Carcass(int startEnergy, int spoilRate){
         energy = startEnergy;
         this.maxEnergy = startEnergy;
-        this.spoilRate = spoilRate;
     }
 
 
     @Override
-    public void act(World world)
-    {
-        decreaseEnergy(spoilRate);
-        consume(world);
+    public void act(World world) {
+        this.slowlySpoil(world);
     }
 
     private void decreaseEnergy(int decreaseBy){
@@ -46,21 +43,37 @@ public class Carcass implements Actor, Consumable {
         this.isInfected = true;
     }
 
+    public void slowlySpoil(World world) {
+        if (energy <= 0) {
+            this.destroy(world);
+        } else {
+            this.decreaseEnergy(consumeEnergy);
+        }
+    }
+
+    public void destroy(World world) {
+        Location currLocation = world.getCurrentLocation();
+        world.delete(this);
+        if (NumberUtils.chancePercentage(20) || this.isInfected) {
+            Fungi fungi = new Fungi(this.maxEnergy);
+            if (world.getNonBlocking(currLocation) != null) {
+                currLocation = LocationUtils.randomSurroundingFreeTile(world);
+            }
+            world.setTile(currLocation, fungi);
+        }
+    }
+
     @Override
     public double getEnergyValue() {
         int temp = energy;
-        decreaseEnergy(consumeEnergy);
         return Math.min(temp, consumeEnergy);
     }
 
     @Override
     public void consume(World world) {
+        this.decreaseEnergy(consumeEnergy);
         if(energy <= 0){
-            world.delete(this);
-            if (NumberUtils.chancePercentage(20) || this.isInfected) {
-                Fungi fungi = new Fungi(this.maxEnergy);
-                world.setTile(world.getCurrentLocation(), fungi);
-            }
+            this.destroy(world);
         }
     }
 

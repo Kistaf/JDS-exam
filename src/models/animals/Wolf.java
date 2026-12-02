@@ -1,5 +1,6 @@
 package models.animals;
 
+import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
@@ -8,6 +9,7 @@ import models.structures.Carcass;
 import models.structures.WolfDen;
 import utils.CollectionUtils;
 
+import javax.security.auth.Destroyable;
 import java.awt.*;
 import java.util.*;
 import java.util.List;
@@ -316,8 +318,13 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param world the world in which the wolf needs to act.
      */
     public void performMakeDen(World world){
+        Location currLocation = world.getLocation(this);
         WolfDen wolfDen = new WolfDen();
-        world.setTile(world.getLocation(this), wolfDen);
+        if (world.getNonBlocking(currLocation) instanceof NonBlockingDestroyable) { // grass or fungi
+            Object existingNonBlocking = world.getNonBlocking(currLocation);
+            world.delete(existingNonBlocking);
+        }
+        world.setTile(currLocation, wolfDen);
         boundPack.setWolfDen(wolfDen);
     }
 

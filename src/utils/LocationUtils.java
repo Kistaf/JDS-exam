@@ -24,6 +24,14 @@ public class LocationUtils {
         return CollectionUtils.randomSetElement(emptySurroundings);
     }
 
+    public static Location randomSurroundingNonBlockingFreeTile(World world) {
+        Location currentLoc = world.getCurrentLocation();
+        Set<Location> emptyNonBlockingLocations = world.getSurroundingTiles(currentLoc).stream()
+                .filter(loc -> world.getNonBlocking(loc) == null)
+                .collect(Collectors.toSet());
+        return CollectionUtils.randomSetElement(emptyNonBlockingLocations);
+    }
+
     public static Set<Location> completeFreeSurroundingTiles(World world) {
         Location currentLoc = world.getCurrentLocation();
         Set<Location> surroundingTiles = world.getSurroundingTiles(currentLoc);

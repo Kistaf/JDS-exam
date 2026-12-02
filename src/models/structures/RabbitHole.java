@@ -5,8 +5,6 @@ import itumulator.world.Location;
 import itumulator.world.World;
 import models.animals.Rabbit;
 import itumulator.world.NonBlocking;
-import utils.CollectionUtils;
-import utils.NumberUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,13 +39,13 @@ public class RabbitHole implements Actor, NonBlocking {
 
     private void makeRabbitsSleep() {
         for (Rabbit rabbit : this.rabbits) {
-            rabbit.sleepRecovery();
+            rabbit.sleep();
         }
     }
 
     private void reproduceRabbits(World world) {
         Set<Rabbit> reproducibleRabbits = this.rabbits.stream()
-                .filter(Rabbit::canReproduce)
+                .filter(Rabbit::getCanReproduce)
                 .collect(Collectors.toSet());
         if (reproducibleRabbits.size() <= 1) return;
         int reproductionCount = (int) Math.floor((double) reproducibleRabbits.size() / 2);
@@ -57,7 +55,7 @@ public class RabbitHole implements Actor, NonBlocking {
             this.enter(rabbit);
         }
 
-        reproducibleRabbits.forEach(Rabbit::reproduce);
+        reproducibleRabbits.forEach(Rabbit::reproduceExhaust);
     }
 
     private void wakeUpRabbits(World world) {

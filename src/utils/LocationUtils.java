@@ -90,4 +90,10 @@ public class LocationUtils {
         int dy = from.getY() - to.getY();
         return dx * dx + dy * dy;
     }
+
+    public static Location computeNextBestTile(World world, Location from, Location to) {
+        Location bestNextTile = greedyBest(world, from, to);
+        if (bestNextTile == null || !world.isTileEmpty(bestNextTile)) return null;
+        return bestNextTile;
+    }
 }

@@ -1,6 +1,7 @@
 package models.plants;
 
 import interfaces.Consumable;
+import interfaces.NonBlockingDestroyable;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.NonBlocking;
@@ -11,7 +12,7 @@ import utils.NumberUtils;
 
 import java.util.List;
 
-public class Grass implements Actor, Consumable, NonBlocking {
+public class Grass implements Actor, Consumable, NonBlocking, NonBlockingDestroyable {
     private double energy;
 
     public Grass(int initialEnergy) {

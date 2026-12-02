@@ -9,7 +9,6 @@ import models.structures.Carcass;
 import models.structures.WolfDen;
 import utils.CollectionUtils;
 
-import javax.security.auth.Destroyable;
 import java.awt.*;
 import java.util.*;
 import java.util.List;

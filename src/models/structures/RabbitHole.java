@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class RabbitHole implements Actor, NonBlocking {
-    private List<Rabbit> rabbits;
+    private final List<Rabbit> rabbits;
 
     public RabbitHole() {
         this.rabbits = new ArrayList<>();
@@ -29,21 +29,21 @@ public class RabbitHole implements Actor, NonBlocking {
     }
 
 
-    public void enter(Rabbit rabbit) {
+    public void add(Rabbit rabbit) {
         this.rabbits.add(rabbit);
     }
 
-    public void exit(Rabbit rabbit) {
+    public void remove(Rabbit rabbit) {
         this.rabbits.remove(rabbit);
     }
 
-    private void makeRabbitsSleep() {
+    public void makeRabbitsSleep() {
         for (Rabbit rabbit : this.rabbits) {
             rabbit.sleep();
         }
     }
 
-    private void reproduceRabbits(World world) {
+    public void reproduceRabbits(World world) {
         Set<Rabbit> reproducibleRabbits = this.rabbits.stream()
                 .filter(Rabbit::getCanReproduce)
                 .collect(Collectors.toSet());
@@ -52,18 +52,18 @@ public class RabbitHole implements Actor, NonBlocking {
         for (int i = 0; i < reproductionCount; i++) {
             Rabbit rabbit = new Rabbit();
             world.add(rabbit);
-            this.enter(rabbit);
+            this.add(rabbit);
         }
 
         reproducibleRabbits.forEach(Rabbit::reproduceExhaust);
     }
 
-    private void wakeUpRabbits(World world) {
+    public void wakeUpRabbits(World world) {
         Location currentLoc = world.getLocation(this);
         for (Rabbit rabbit : new ArrayList<>(this.rabbits)) {
             if (world.isTileEmpty(currentLoc)) {
                 rabbit.exitRabbitHole(world, currentLoc);
-                this.exit(rabbit);
+                this.remove(rabbit);
             }
         }
     }

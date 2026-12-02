@@ -162,7 +162,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     }
 
     public void enterRabbitHole(World world, RabbitHole hole) {
-        hole.enter(this);
+        hole.add(this);
         world.remove(this);
     }
 

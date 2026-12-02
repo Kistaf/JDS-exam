@@ -11,13 +11,26 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The RabbitHole is a utility of Rabbits, which randomly
+ * may create a RabbitHole if they don't already have one assigned.
+ * RabbitHoles provide shelter for the rabbits during the night
+ * and is also the place where they reproduce.
+ */
 public class RabbitHole implements Actor, NonBlocking {
     private final List<Rabbit> rabbits;
 
+    /**
+     * Initialize a RabbitHole
+     */
     public RabbitHole() {
         this.rabbits = new ArrayList<>();
     }
 
+    /**
+     * Act on each tick of the world simulation
+     * @param world The world in which the RabbitHole needs to act in
+     */
     @Override
     public void act(World world) {
         if (world.isDay()) {
@@ -28,21 +41,34 @@ public class RabbitHole implements Actor, NonBlocking {
         }
     }
 
-
+    /**
+     * Perform an add action, which adds a Rabbit to the list collection of the RabbitHole
+     * @param rabbit The rabbit which should be added to the RabbitHole's List collection.
+     */
     public void add(Rabbit rabbit) {
         this.rabbits.add(rabbit);
     }
 
+    /**
+     * Perform a remove action, which removes a Rabbit from the list collection of the RabbitHole
+     * @param rabbit The rabbit which should be removed from the RabbitHole's List collection.
+     */
     public void remove(Rabbit rabbit) {
         this.rabbits.remove(rabbit);
     }
 
+    /**
+     * Make every rabbit currently in the RabbitHole's list collection sleep
+     */
     public void makeRabbitsSleep() {
         for (Rabbit rabbit : this.rabbits) {
             rabbit.sleep();
         }
     }
 
+    /**
+     * Make the rabbits currently in the RabbitHole, which are able to, reproduce
+     */
     public void reproduceRabbits(World world) {
         Set<Rabbit> reproducibleRabbits = this.rabbits.stream()
                 .filter(Rabbit::getCanReproduce)
@@ -58,6 +84,9 @@ public class RabbitHole implements Actor, NonBlocking {
         reproducibleRabbits.forEach(Rabbit::reproduceExhaust);
     }
 
+    /**
+     * Make the rabbits currently in the RabbitHole wake up and exit the RabbitHole one by one.
+     */
     public void wakeUpRabbits(World world) {
         Location currentLoc = world.getLocation(this);
         for (Rabbit rabbit : new ArrayList<>(this.rabbits)) {

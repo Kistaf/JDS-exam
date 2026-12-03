@@ -73,7 +73,7 @@ public class ThemeReader {
         this.entities = parsedEntities;
     }
 
-    private ThemeReaderEntity parseEntity(String line, Random random) {
+    public ThemeReaderEntity parseEntity(String line, Random random) {
         String[] parts = line.split("\\s+");
 
         if (parts.length < 2 || parts.length > 4) {
@@ -131,7 +131,7 @@ public class ThemeReader {
         return new ThemeReaderEntity(name, count, location, variant);
     }
 
-    private int parseCount(String value, Random random) {
+    public int parseCount(String value, Random random) {
         Matcher matcher = RANGE_PATTERN.matcher(value);
 
         if (!matcher.matches()) { // not a range
@@ -148,7 +148,7 @@ public class ThemeReader {
         return random.nextInt(lowerBound, upperBound);
     }
 
-    private Location parseLocation(String value) {
+    public Location parseLocation(String value) {
         Matcher matcher = LOCATION_PATTERN.matcher(value);
 
         if (!matcher.matches()) {

@@ -4,6 +4,7 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
+import models.plants.Grass;
 import models.structures.Carcass;
 import models.structures.WolfDen;
 import org.junit.jupiter.api.Test;
@@ -46,16 +47,39 @@ class WolfTest {
 
     @Test
     void singleWolfMapPlacement() throws IOException {
+        //on empty tile
         ThemeReader r = new ThemeReader("resources/tema/tema2/week-2/SingleWolfTestFile.txt");
         Program p = new Program(r.getWorldSize(), 800, 200);
         World w = p.getWorld();
         setUp(p, w, r);
 
         assertEquals(Wolf.class, w.getTile(new Location(0,0)).getClass());
+
+        //on tile with nonblocking
+        Program p2 = new Program(1, 800, 200);
+        setUp(p2);
+        World w2 = p2.getWorld();
+
+        w2.setTile(new Location(0,0), new Grass(1));
+        w2.setTile(new Location(0,0), new Wolf());
+
+        assertEquals(Wolf.class, w2.getTile(new Location(0,0)).getClass());
+
+        //on tile with blocking
+        String m = null;
+        try{
+            w2.setTile(new Location(0,0), new Wolf());
+        } catch (RuntimeException e) {
+            m = e.getMessage();
+        }
+
+        assertNotNull(m);
+
     }
 
     @Test
     void die() throws IOException {
+        //on map
         ThemeReader r = new ThemeReader("resources/tema/tema2/week-2/SingleWolfTestFile.txt");
         Program p = new Program(r.getWorldSize(), 800, 200);
         World w = p.getWorld();
@@ -66,10 +90,25 @@ class WolfTest {
 
         assertEquals(Carcass.class, w.getTile(new Location(0, 0)).getClass());
         assertFalse(w.getEntities().containsKey(Wolf.class));
+
+        //not on map
+        Program p2 = new Program(1, 800, 200);
+        setUp(p2);
+        World w2 = p2.getWorld();
+
+        WolfPack wolfPack = new WolfPack();
+        Wolf wolf2 = new Wolf(wolfPack);
+        w2.setTile(new Location(0,0), wolf2);
+        w2.remove(wolf2);
+        wolf2.die(w2);
+
+        assertFalse(w2.getEntities().containsKey(Wolf.class));
+        assertFalse(w2.getEntities().containsKey(Carcass.class));
     }
 
     @Test
     void performHunt() {
+        //When wolf is not surrounded by blocking objects
         Program p = new Program(10, 800, 200);
         setUp(p);
 
@@ -84,24 +123,60 @@ class WolfTest {
         wolf.getBoundPack().setPrey(rabbit);
 
         for(int i = 0; i < 8; i++){
+            double prevEnergy = rabbit.energy;
             Location previousLoc = w.getLocation(wolf);
             double prevDist = LocationUtils.dist2(previousLoc, w.getLocation(rabbit));
             wolf.performHunt(w);
             double dist = LocationUtils.dist2(w.getLocation(wolf), w.getLocation(rabbit));
 
             assertTrue(dist != prevDist);
+            assertTrue(rabbit.energy == prevEnergy);
         }
 
         double prevEnergy = rabbit.energy;
+        Location previousLoc = w.getLocation(wolf);
+        double prevDist = LocationUtils.dist2(previousLoc, w.getLocation(rabbit));
+
         wolf.performHunt(w);
 
+        double dist = LocationUtils.dist2(w.getLocation(wolf), w.getLocation(rabbit));
+
         assertTrue(rabbit.energy != prevEnergy);
+        assertTrue(dist == prevDist);
+
+        //When wolf is surrounded by blocking objects
+        Program p2 = new Program(10, 800, 200);
+        setUp(p);
+
+        World w2 = p2.getWorld();
+        Wolf wolf2 = new Wolf(new WolfPack());
+        Rabbit rabbit2 = new Rabbit();
+        Location wolfLoc2 = new Location(0,0);
+        w2.setCurrentLocation(wolfLoc2);
+        Location rabbitLoc2 = new Location(9,0);
+        w2.setTile(wolfLoc2, wolf2);
+        w2.setTile(rabbitLoc2, rabbit2);
+        wolf2.getBoundPack().setPrey(rabbit2);
+
+        w2.setTile(new Location(0, 1), new Wolf());
+        w2.setTile(new Location(1, 0), new Wolf());
+        w2.setTile(new Location(1, 1), new Wolf());
+
+        Location previousLoc2 = w2.getLocation(wolf2);
+        double prevDist2 = LocationUtils.dist2(previousLoc2, w2.getLocation(rabbit2));
+
+        wolf2.performHunt(w2);
+
+        double dist2 = LocationUtils.dist2(w2.getLocation(wolf2), w2.getLocation(rabbit2));
+
+        assertTrue(dist2 == prevDist2);
 
     }
 
     @Test
     void performEat() {
-        Program p = new Program(2, 800, 200);
+        //When carcass is on map
+        Program p = new Program(3, 800, 200);
         setUp(p);
 
         World w = p.getWorld();
@@ -114,9 +189,34 @@ class WolfTest {
 
         wolf.decreaseEnergy(wolf.maxEnergy() * 0.9);
         double prevEnergy = wolf.energy;
+
         wolf.performEat(w);
 
         assertTrue(wolf.energy > prevEnergy);
+
+        //when carcass is not on map
+        w.remove(carcass);
+        prevEnergy = wolf.energy;
+
+        wolf.performEat(w);
+
+        assertTrue(wolf.energy == prevEnergy);
+
+        //when carcass in not nearby
+        w.setTile(new Location(2, 2), carcass);
+        prevEnergy = wolf.energy;
+
+        wolf.performEat(w);
+
+        assertTrue(wolf.energy == prevEnergy);
+
+        //when carcass doesn't exist
+        w.delete(carcass);
+        prevEnergy = wolf.energy;
+
+        wolf.performEat(w);
+
+        assertTrue(wolf.energy == prevEnergy);
     }
 
     @Test
@@ -217,7 +317,7 @@ class WolfTest {
         w.setTile(w.getCurrentLocation(), wolf2);
         wolf2.performEnterDen(w);
 
-        wolf1.performWolfDenDayTasks(w);
+        wolf1.performReproduction(w, wolf2);
 
         assertEquals(wolf1.maxEnergy() * 0.75, wolf1.energy);
         assertEquals(wolf2.maxEnergy() * 0.75, wolf2.energy);

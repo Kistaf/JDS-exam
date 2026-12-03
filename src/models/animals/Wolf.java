@@ -127,10 +127,10 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      *
      * @param world the world in which the wolf needs to act.
      */
-    public void performWolfDenDayTasks(World world){
+    private void performWolfDenDayTasks(World world){
         if (canReproduce() && getFertileWolfs().size() >= 1){
-            CollectionUtils.randomListElement(getFertileWolfs()).performReproduction(world);
-            decreaseEnergy(REPRODUCTION_ENERGY);
+            Wolf otherWolf = CollectionUtils.randomListElement(getFertileWolfs());
+            performReproduction(world, otherWolf);
         }
         else if(canExitDen(world)){
             performExitDen(world);
@@ -138,7 +138,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     }
 
     /**
-     * The method called when the wolf needs to act while it's in the wolfden and it is daytime
+     * The method called when the wolf needs to act while it's in the wolfden and it is nighttime
      *
      * @param world the world in which the wolf needs to act.
      */
@@ -189,6 +189,8 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     protected void performEat(World world) {
         Set<Carcass> carcasses = getNearbyCarcasses(world);
         Carcass carcass = CollectionUtils.randomSetElement(carcasses);
+        if(carcass == null) return;
+
         increaseEnergy(carcass.getEnergyValue());
         carcass.consume(world);
     }
@@ -333,7 +335,8 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      *
      * @param world the world in which the wolf needs to act.
      */
-    public void performReproduction(World world){
+    public void performReproduction(World world, Wolf otherWolf){
+        otherWolf.decreaseEnergy(REPRODUCTION_ENERGY);
         decreaseEnergy(REPRODUCTION_ENERGY);
         Wolf wolf = new Wolf(boundPack);
         world.add(wolf);

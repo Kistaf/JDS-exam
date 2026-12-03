@@ -32,6 +32,11 @@ public class ThemeReader {
     );
 
 
+    /**
+     * Initialize a ThemeReader with a string path pointing at a file to parse into entities
+     * @param path A string path pointing at the file to parse
+     * @throws IOException If the file is missing or invalidly formatted
+     */
     public ThemeReader(String path) throws IOException {
         List<ThemeReaderEntity> parsedEntities = new ArrayList<>();
         Random random = new Random();
@@ -73,7 +78,13 @@ public class ThemeReader {
         this.entities = parsedEntities;
     }
 
-    private ThemeReaderEntity parseEntity(String line, Random random) {
+    /**
+     * Parse a string to an entity
+     * @param line The origin line to parse
+     * @param random A Random instance to parse to helper methods
+     * @return A parsed {@link ThemeReaderEntity} containing the information of the line
+     */
+    public ThemeReaderEntity parseEntity(String line, Random random) {
         String[] parts = line.split("\\s+");
 
         if (parts.length < 2 || parts.length > 4) {
@@ -131,7 +142,15 @@ public class ThemeReader {
         return new ThemeReaderEntity(name, count, location, variant);
     }
 
-    private int parseCount(String value, Random random) {
+    /**
+     * Parse a string with regex to retrieve the entity count from it either as an integer or range
+     * @param value The origin string to parse
+     * @param random The Random to use for picking a random range integer
+     * @return A parsed integer or randomly selected range integer
+     * @throws NumberFormatException If neither an integer nor range can be parsed
+     * @throws IllegalArgumentException If the range is invalidly formatted
+     */
+    public int parseCount(String value, Random random) {
         Matcher matcher = RANGE_PATTERN.matcher(value);
 
         if (!matcher.matches()) { // not a range
@@ -148,7 +167,13 @@ public class ThemeReader {
         return random.nextInt(lowerBound, upperBound);
     }
 
-    private Location parseLocation(String value) {
+    /**
+     * Parse a string with regex to retrieve the entity location
+     * @param value The origin string to parse
+     * @return A parsed location extracted from the origin string
+     * @throws IllegalArgumentException If the location is invalidly formatted
+     */
+    public Location parseLocation(String value) {
         Matcher matcher = LOCATION_PATTERN.matcher(value);
 
         if (!matcher.matches()) {
@@ -161,10 +186,18 @@ public class ThemeReader {
         return new Location(x, y);
     }
 
+    /**
+     * Returns the world-size read from the file provided to {@link ThemeReader}
+     * @return A world-size value defining the size of the world
+     */
     public int getWorldSize() {
         return worldSize;
     }
 
+    /**
+     * Returns all entities read from the file provided to {@link ThemeReader}
+     * @return Returns a list of all entities parsed from the file
+     */
     public List<ThemeReaderEntity> getEntities() {
         return List.copyOf(this.entities);
     }

@@ -24,6 +24,11 @@ class RabbitTest {
     }
 
     @Test
+    void getEnergyReturnsExpectedValue() {
+        assertEquals(30, rabbit.getEnergy());
+    }
+
+    @Test
     void maxEnergyReturnsExpectedValue() {
         int expectedValue = 30;
         assertEquals(expectedValue, rabbit.maxEnergy());

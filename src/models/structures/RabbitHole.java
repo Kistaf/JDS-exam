@@ -1,11 +1,14 @@
 package models.structures;
 
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.animals.Rabbit;
 import itumulator.world.NonBlocking;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -17,7 +20,7 @@ import java.util.stream.Collectors;
  * RabbitHoles provide shelter for the rabbits during the night
  * and is also the place where they reproduce.
  */
-public class RabbitHole implements Actor, NonBlocking {
+public class RabbitHole implements Actor, NonBlocking, DynamicDisplayInformationProvider {
     private final List<Rabbit> rabbits;
 
     /**
@@ -95,5 +98,22 @@ public class RabbitHole implements Actor, NonBlocking {
                 this.remove(rabbit);
             }
         }
+    }
+
+    /**
+     * Returns the list of rabbits currently sleeping in the Rabbit Hole
+     * @return A list of {@link Rabbit}'s sleeping in the rabbit hole
+     */
+    public List<Rabbit> getRabbits() {
+        return List.copyOf(this.rabbits);
+    }
+
+    /**
+     * The method controlling the image of the rabbit hole on the map
+     * @return An abstraction used to determine the visual appearance of objects within the simulation.
+     */
+    @Override
+    public DisplayInformation getInformation() {
+        return new DisplayInformation(Color.blue, "hole-small");
     }
 }

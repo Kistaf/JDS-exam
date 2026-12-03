@@ -24,17 +24,25 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     private RabbitHole boundRabbitHole;
     private Object nightMovementTarget;
     private Object dayMovementTarget;
+    private double BASE_ENERGY = 30;
     private final double MIN_ENERGY = 10;
-    private final double BASE_ENERGY = 30;
     private final double MAX_AGE = 50;
     private int reproductionCooldown = 30;
 
     /**
-     * Initialize a Rabbit
+     * Initialize a base Rabbit
      */
     public Rabbit() {
         this.energy = BASE_ENERGY;
-        this.imageKey = "rabbit";
+    }
+
+    /**
+     * Initialize a Rabbit with a pre-defined age, energy & reproduction cooldown
+     */
+    public Rabbit(double age, double energy, int reproductionCooldown) {
+        this.age = age;
+        this.energy = energy;
+        this.reproductionCooldown = reproductionCooldown;
     }
 
     /**
@@ -133,7 +141,14 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
             world.move(this, nextLoc);
             world.setCurrentLocation(nextLoc);
         }
+    }
 
+    /**
+     * The method returns a rabbits current energy level
+     * @return The energy level of the rabbit
+     */
+    public double getEnergy() {
+        return this.energy;
     }
 
     /**
@@ -234,7 +249,9 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      * @return True if the rabbit is able to reproduce at the moment, otherwise False.
      */
     public boolean getCanReproduce() {
-        return this.MIN_ENERGY <= (this.energy - this.getReproductionEnergyRequired()) && this.reproductionCooldown == 0;
+        return this.MIN_ENERGY <= (this.energy - this.getReproductionEnergyRequired())
+                && this.reproductionCooldown == 0
+                && this.age >= this.adultAge();
     }
 
     /**
@@ -295,7 +312,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      */
     @Override
     public DisplayInformation getInformation() {
-        StringBuilder builder = new StringBuilder(this.imageKey);
+        StringBuilder builder = new StringBuilder("rabbit");
         if (this.age >= this.adultAge()) builder.append("-large");
         else builder.append("-small");
         return new DisplayInformation(Color.GREEN, builder.toString(), true);

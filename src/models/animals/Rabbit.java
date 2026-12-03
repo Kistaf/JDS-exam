@@ -238,6 +238,14 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     }
 
     /**
+     * Checks the reproduction cooldown of the rabbit at this moment
+     * @return The reproduction cooldown of the rabbit
+     */
+    public int getReproductionCooldown() {
+        return this.reproductionCooldown;
+    }
+
+    /**
      * Checks if a rabbit is standing on top of a rabbit hole at its current location
      * @param world The world in which the rabbit acts
      * @return True if the rabbit is standing on a rabbit hole at the current location, False otherwise.

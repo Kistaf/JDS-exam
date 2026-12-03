@@ -1,5 +1,6 @@
 package models.animals;
 
+import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
@@ -316,8 +317,13 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param world the world in which the wolf needs to act.
      */
     public void performMakeDen(World world){
+        Location currLocation = world.getLocation(this);
         WolfDen wolfDen = new WolfDen();
-        world.setTile(world.getLocation(this), wolfDen);
+        if (world.getNonBlocking(currLocation) instanceof NonBlockingDestroyable) { // grass or fungi
+            Object existingNonBlocking = world.getNonBlocking(currLocation);
+            world.delete(existingNonBlocking);
+        }
+        world.setTile(currLocation, wolfDen);
         boundPack.setWolfDen(wolfDen);
     }
 

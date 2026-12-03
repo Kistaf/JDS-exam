@@ -1,6 +1,7 @@
 package models.animals;
 
 import interfaces.Consumable;
+import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
@@ -54,16 +55,16 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
             }
         }
 
-        Location currentLoc = currentLocation(world);
+        Location currentLoc = world.getLocation(this);
 
         try {
+            if (this.dayMovementTarget == null) throw new IllegalArgumentException();
             Location targetLoc = world.getLocation(this.dayMovementTarget);
-            Location nextLoc = this.computeNextBestTile(world, currentLoc, targetLoc);
-            if (nextLoc == null) return;
+            Location nextLoc = LocationUtils.computeNextBestTile(world, currentLoc, targetLoc);
+            if (nextLoc == null) throw new IllegalArgumentException();
             world.move(this, nextLoc);
             world.setCurrentLocation(nextLoc);
         } catch (IllegalArgumentException e) {
-            // target was eaten
             this.performRandomMove(world);
         }
 
@@ -73,8 +74,9 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     @Override
     protected void performNightTasks(World world) {
         if (!world.isOnTile(this)) return;
+
         this.dayMovementTarget = null;
-        Location currentLoc = currentLocation(world);
+        Location currentLoc = world.getLocation(this);
 
         if (isStandingOnRabbitHole(world)) {
             RabbitHole hole = (RabbitHole) world.getNonBlocking(currentLoc);
@@ -106,27 +108,12 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
             this.performRandomMove(world);
         } else {
             Location targetLoc = world.getLocation(this.nightMovementTarget);
-            Location nextLoc = this.computeNextBestTile(world, currentLoc, targetLoc);
+            Location nextLoc = LocationUtils.computeNextBestTile(world, currentLoc, targetLoc);
             if (nextLoc == null) return;
             world.move(this, nextLoc);
             world.setCurrentLocation(nextLoc);
         }
 
-    }
-
-    @Override
-    public void performEat(World world) {
-        if (this.energy >= this.maxEnergy()) return;
-
-        Location currentLoc = world.getCurrentLocation();
-        Object nonBlockingObj = world.getNonBlocking(currentLoc);
-        if (nonBlockingObj == null) return;
-        if (nonBlockingObj instanceof Consumable food) {
-            double energyGain = food.getEnergyValue();
-            if (!food.consumableBy().contains(Rabbit.class)) return;
-            food.consume(world);
-            this.increaseEnergy(energyGain);
-        }
     }
 
     @Override
@@ -144,8 +131,30 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         return this.maxAge() * 0.20;
     }
 
+    @Override
+    public void performEat(World world) {
+        if (this.energy >= this.maxEnergy()) return;
 
-    public void performRabbitHoleDigging(World world, Location currentLoc) {
+        Location currentLoc = world.getCurrentLocation();
+        Object nonBlockingObj = world.getNonBlocking(currentLoc);
+        if (nonBlockingObj == null) return;
+        if (nonBlockingObj instanceof Consumable food) {
+            double energyGain = food.getEnergyValue();
+            if (!food.consumableBy().contains(Rabbit.class)) return;
+            food.consume(world);
+            this.increaseEnergy(energyGain);
+        }
+    }
+
+    public void digHole(World world) {
+        Location currentLoc = world.getLocation(this);
+        if (world.containsNonBlocking(currentLoc)) {
+            Object existingNonBlocking = world.getNonBlocking(currentLoc);
+            if (existingNonBlocking instanceof NonBlockingDestroyable)  {
+                world.delete(existingNonBlocking);
+            }
+        }
+
         RabbitHole rabbitHole = new RabbitHole();
         world.setTile(currentLoc, rabbitHole);
         this.boundRabbitHole = rabbitHole;
@@ -153,7 +162,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     }
 
     public void enterRabbitHole(World world, RabbitHole hole) {
-        hole.enter(this);
+        hole.add(this);
         world.remove(this);
     }
 
@@ -162,52 +171,38 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         world.setCurrentLocation(loc);
     }
 
-    public void reproduce() {
+    public void reproduceExhaust() {
         this.decreaseEnergy(5);
         this.reproductionCooldown = 30;
     }
 
-    public boolean canReproduce() {
-        return this.MIN_ENERGY <= (this.energy - this.reproductionEnergyRequired()) && this.reproductionCooldown == 0;
+    public boolean getCanReproduce() {
+        return this.MIN_ENERGY <= (this.energy - this.getReproductionEnergyRequired()) && this.reproductionCooldown == 0;
     }
 
-    private Location currentLocation(World world) {
-        return world.getLocation(this);
-    }
-
-    private Location computeNextBestTile(World world, Location from, Location to) {
-        Location bestNextTile = LocationUtils.greedyBest(world, from, to);
-        if (bestNextTile == null || !world.isTileEmpty(bestNextTile)) return null;
-        return bestNextTile;
-    }
-
-
-    private boolean isStandingOnRabbitHole(World world) {
+    public boolean isStandingOnRabbitHole(World world) {
         Location currentLoc = world.getLocation(this);
         return world.getNonBlocking(currentLoc) instanceof RabbitHole;
     }
 
 
-    public void sleepRecovery() {
-        double regainedEnergy = this.sleepingEnergyRegain();
+    public void sleep() {
+        double regainedEnergy = this.getSleepingEnergyRegainValue();
         this.increaseEnergy(regainedEnergy);
     }
 
-    private double reproductionEnergyRequired() {
+    public double getReproductionEnergyRequired() {
         return this.maxEnergy() * 0.2;
     }
 
-    private double sleepingEnergyRegain() {
+    public double getSleepingEnergyRegainValue() {
         return this.maxEnergy() * 0.01;
     }
 
-
     private void attemptRabbitHoleDigging(World world) {
-        Location currentLoc = world.getLocation(this);
-        if (world.containsNonBlocking(currentLoc)) return;
         boolean shouldDig = NumberUtils.chancePercentage(40);
         if (!shouldDig) return;
-        this.performRabbitHoleDigging(world, currentLoc);
+        this.digHole(world);
     }
 
     @Override

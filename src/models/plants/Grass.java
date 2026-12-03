@@ -1,6 +1,7 @@
 package models.plants;
 
 import interfaces.Consumable;
+import interfaces.NonBlockingDestroyable;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.NonBlocking;
@@ -11,7 +12,7 @@ import utils.NumberUtils;
 
 import java.util.List;
 
-public class Grass implements Actor, Consumable, NonBlocking {
+public class Grass implements Actor, Consumable, NonBlocking, NonBlockingDestroyable {
     private double energy;
 
     public Grass(int initialEnergy) {
@@ -34,15 +35,16 @@ public class Grass implements Actor, Consumable, NonBlocking {
         int worldSize = world.getSize();
         double grassTakingUpPercentage = (currentGrassAmount / (worldSize * worldSize));
         if (grassTakingUpPercentage >= 0.20) return;
-        boolean success = NumberUtils.chancePercentage(12);
+        boolean success = NumberUtils.chancePercentage(20);
         if (success) spread(world);
     }
 
     public void spread(World world) {
-        Location spreadLoc = LocationUtils.randomSurroundingFreeTile(world);
+        Location spreadLoc = LocationUtils.randomSurroundingNonBlockingFreeTile(world);
         if (spreadLoc == null) return;
-        if (world.isTileEmpty(spreadLoc) && !world.containsNonBlocking(spreadLoc)) {
-            world.setTile(spreadLoc, new Grass(2));
+        if (world.isTileEmpty(spreadLoc)) {
+            Grass grass = new Grass(2);
+            world.setTile(spreadLoc, grass);
         }
     }
 

@@ -12,7 +12,7 @@ import utils.NumberUtils;
 
 import java.util.List;
 
-public class Grass implements Actor, Consumable, NonBlocking, NonBlockingDestroyable {
+public class Grass implements Actor, Consumable, NonBlockingDestroyable {
     private double energy;
 
     public Grass(int initialEnergy) {

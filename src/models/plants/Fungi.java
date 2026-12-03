@@ -13,7 +13,7 @@ import utils.NumberUtils;
 import java.awt.*;
 import java.util.List;
 
-public class Fungi implements Actor, DynamicDisplayInformationProvider, NonBlocking, NonBlockingDestroyable {
+public class Fungi implements Actor, DynamicDisplayInformationProvider, NonBlockingDestroyable {
     private double energy;
     private final int SEARCH_RADIUS = 3;
 

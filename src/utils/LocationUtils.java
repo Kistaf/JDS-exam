@@ -1,6 +1,7 @@
 package utils;
 
 import itumulator.world.Location;
+import itumulator.world.NonBlocking;
 import itumulator.world.World;
 
 import java.util.ArrayList;
@@ -11,19 +12,37 @@ import java.util.stream.Collectors;
 
 public class LocationUtils {
 
-
+    /**
+     * Returns a location surrounding the current world location
+     * @param world The world in which to look for surrounding locations
+     * @return A Location that's surrounding to the current world location, null if no surrounding
+     * locations were available
+     */
     public static Location randomSurroundingFreeTile(World world) {
         Location currentLoc = world.getCurrentLocation();
         Set<Location> emptySurroundings = world.getEmptySurroundingTiles(currentLoc);
         return CollectionUtils.randomSetElement(emptySurroundings);
     }
 
+    /**
+     *
+     * @param world The world in which to look for surrounding locations
+     * @param location A pre-defined location that should be the center of the search
+     * @return A Location that's surrounding to the pre-defined location, null if no surrounding
+     * locations were available
+     */
     public static Location randomSurroundingFreeTile(World world, Location location) {
         world.setCurrentLocation(location);
         Set<Location> emptySurroundings = world.getEmptySurroundingTiles(world.getCurrentLocation());
         return CollectionUtils.randomSetElement(emptySurroundings);
     }
 
+    /**
+     *
+     * @param world The world in which to look for surrounding locations
+     * @return A Location that's surrounding to the current world location & contains no {@link NonBlocking} entity,
+     * null if no surrounding locations were available
+     */
     public static Location randomSurroundingNonBlockingFreeTile(World world) {
         Location currentLoc = world.getCurrentLocation();
         Set<Location> emptyNonBlockingLocations = world.getSurroundingTiles(currentLoc).stream()
@@ -32,6 +51,12 @@ public class LocationUtils {
         return CollectionUtils.randomSetElement(emptyNonBlockingLocations);
     }
 
+    /**
+     *
+     * @param world The world in which to look for surrounding locations
+     * @return A Location that's surrounding to the current world location & contains no entity at all,
+     * null if no surrounding locations were available
+     */
     public static Set<Location> completeFreeSurroundingTiles(World world) {
         Location currentLoc = world.getCurrentLocation();
         Set<Location> surroundingTiles = world.getSurroundingTiles(currentLoc);
@@ -40,6 +65,12 @@ public class LocationUtils {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     *
+     * @param world The world in which to find a random completely free tile
+     * @return A location of a completely free tile that contains no entity at all,
+     * null if no tile is available
+     */
     public static Location randomCompletelyFreeTile(World world) {
         int size = world.getSize();
         Random random = new Random();
@@ -60,7 +91,11 @@ public class LocationUtils {
         return null;
     }
 
-
+    /**
+     * Finds a free tile in a controlled slow way.
+     * @param world The world in which to find a random free tile
+     * @return A Location of a free tile, null if none exists.
+     */
     public static Location slowRandomFreeTile(World world){
         List<Location> possibleLocations = new ArrayList<>();
         int worldSize = world.getSize();
@@ -78,7 +113,13 @@ public class LocationUtils {
         return  CollectionUtils.randomListElement(possibleLocations);
     }
 
-    // Gathered from conversation with AI on how best to approach this kind of problem.
+    /**
+     * Computes the next best tile move based on two locations
+     * @param world The world in which to search for the next best tile
+     * @param from The original location
+     * @param to The location that's the target
+     * @return A Location defining the next best move from point A to B
+     */
     public static Location greedyBest(World world, Location from, Location to) {
         Location best = null;
         double bestDist = Double.MAX_VALUE;
@@ -93,12 +134,25 @@ public class LocationUtils {
         return best;
     }
 
+    /**
+     * Compute the distance between two locations
+     * @param from The original location
+     * @param to The target location
+     * @return A double representing the grid distance between two locations
+     */
     public static double dist2(Location from, Location to) {
         int dx = from.getX() - to.getX();
         int dy = from.getY() - to.getY();
         return dx * dx + dy * dy;
     }
 
+    /**
+     * Compute the next best tile between two locations and make sure no entity is already occupying that tile
+     * @param world The world in which to compute the next best tile
+     * @param from The original location
+     * @param to The target location
+     * @return A verified location that's the next best move
+     */
     public static Location computeNextBestTile(World world, Location from, Location to) {
         Location bestNextTile = greedyBest(world, from, to);
         if (bestNextTile == null || !world.isTileEmpty(bestNextTile)) return null;

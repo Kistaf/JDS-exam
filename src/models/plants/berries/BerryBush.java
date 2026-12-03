@@ -15,7 +15,7 @@ import java.util.List;
  * BerryBushes are a food type for specific animals.
  * They provide å renewable source of energy.
  */
-public abstract class BerryBush implements Actor, Consumable, DynamicDisplayInformationProvider {
+public class BerryBush implements Actor, Consumable, DynamicDisplayInformationProvider {
     protected Berry stage = Berry.DORMANT;
     protected int ripeCooldown = 20;
     protected double energy;
@@ -35,7 +35,7 @@ public abstract class BerryBush implements Actor, Consumable, DynamicDisplayInfo
     @Override
     public void act(World world) {
         if (this.stage == Berry.DORMANT && world.isDay()) {
-            if (this.ripeCooldown == 0) this.stage = Berry.RIPE;
+            if (this.ripeCooldown <= 0) this.stage = Berry.RIPE;
             else this.ripeCooldown = Math.max(0, this.ripeCooldown - 1);
         }
     }

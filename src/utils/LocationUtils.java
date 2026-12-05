@@ -122,7 +122,7 @@ public class LocationUtils {
      */
     // Source: Google search for pathfinding algorithms commonly used in game-development
     //         and adapted to our own project's location format.
-    //.        https://en.wikipedia.org/wiki/Greedy_algorithm
+    //.        https://www.geeksforgeeks.org/artificial-intelligence/greedy-best-first-search-in-ai/
     public static Location greedyBest(World world, Location from, Location to) {
         Location best = null;
         double bestDist = Double.MAX_VALUE;
@@ -145,7 +145,7 @@ public class LocationUtils {
      */
     // Source: Google search for pathfinding algorithms commonly used in game-development
     //         and adapted to our own project's location format.
-    //.        https://en.wikipedia.org/wiki/Greedy_algorithm
+    //         https://www.geeksforgeeks.org/artificial-intelligence/greedy-best-first-search-in-ai/
     public static double dist2(Location from, Location to) {
         int dx = from.getX() - to.getX();
         int dy = from.getY() - to.getY();

@@ -22,20 +22,6 @@ public class Main {
             Program p = new Program(reader.getWorldSize(), 800, 200);
             World w = p.getWorld();
 
-            DisplayInformation d1 = new DisplayInformation(Color.green, "grass");
-            DisplayInformation d2 = new DisplayInformation(Color.red, "rabbit-small");
-            DisplayInformation d3 = new DisplayInformation(Color.blue, "hole-small");
-            DisplayInformation d4 = new DisplayInformation(Color.gray, "wolf-small");
-            DisplayInformation d5 = new DisplayInformation(Color.DARK_GRAY, "hole");
-            DisplayInformation d6 = new DisplayInformation(Color.orange, "carcass");
-            p.setDisplayInformation(Rabbit.class, d2);
-            p.setDisplayInformation(Grass.class, d1);
-            p.setDisplayInformation(RabbitHole.class, d3);
-            p.setDisplayInformation(Wolf.class, d4);
-            p.setDisplayInformation(WolfDen.class, d5);
-            p.setDisplayInformation(Carcass.class, d6);
-
-
             Registry.load(w, reader.getEntities());
 
             p.show();

@@ -2,6 +2,8 @@ package models.plants;
 
 import interfaces.Consumable;
 import interfaces.NonBlockingDestroyable;
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.NonBlocking;
@@ -10,9 +12,10 @@ import models.animals.Rabbit;
 import utils.LocationUtils;
 import utils.NumberUtils;
 
+import java.awt.*;
 import java.util.List;
 
-public class Grass implements Actor, Consumable, NonBlockingDestroyable {
+public class Grass implements Actor, Consumable, NonBlockingDestroyable, DynamicDisplayInformationProvider {
     private double energy;
 
     public Grass(int initialEnergy) {
@@ -61,6 +64,11 @@ public class Grass implements Actor, Consumable, NonBlockingDestroyable {
     @Override
     public List<Object> consumableBy() {
         return List.of(Rabbit.class);
+    }
+
+    @Override
+    public DisplayInformation getInformation() {
+        return new DisplayInformation(Color.GREEN, "grass");
     }
 }
 

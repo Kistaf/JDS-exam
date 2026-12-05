@@ -17,7 +17,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     private WolfPack boundPack;
     private final double atkDmg = 10;
     private final double MAX_ENERGY = 100;
-    private final double MAX_AGE = 500;
+    private final double MAX_AGE = 100;
     private final double REPRODUCTION_ENERGY_MIN = MAX_ENERGY * 0.8;
     private  final double REPRODUCTION_ENERGY = MAX_ENERGY * 0.25;
     private final double SLEEPING_ENERGY = MAX_ENERGY * 0.01;

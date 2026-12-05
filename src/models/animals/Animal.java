@@ -51,6 +51,7 @@ public abstract class Animal implements Actor {
             world.move(this, nextLoc);
             world.setCurrentLocation(nextLoc);
         } catch (RuntimeException e) {
+            this.performRandomMove(world);
         }
     }
 

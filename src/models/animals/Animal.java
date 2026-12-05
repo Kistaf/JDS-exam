@@ -38,6 +38,7 @@ public abstract class Animal implements Actor {
     protected abstract void performEat(World world);
 
     protected void performRandomMove(World world) {
+        world.setCurrentLocation(world.getLocation(this));
         Location newLocation = LocationUtils.randomSurroundingFreeTile(world);
         if (newLocation == null) return;
         world.move(this, newLocation);
@@ -46,6 +47,7 @@ public abstract class Animal implements Actor {
 
 
     public void performMoveTowardsTarget(World world, Location targetLoc) {
+        world.setCurrentLocation(world.getLocation(this));
         Location nextMove = LocationUtils.greedyBest(world, world.getCurrentLocation(), targetLoc);
         if (nextMove == null || !world.isTileEmpty(nextMove)) return;
         world.move(this, nextMove);
@@ -113,14 +115,11 @@ public abstract class Animal implements Actor {
     }
 
     protected Set<Animal> differentSpeciesNearby(World world, Location location) {
-        Set<Animal> same = new HashSet<>();
+        Set<Animal> different = new HashSet<>();
         for (Animal animal : world.getAll(Animal.class, world.getSurroundingTiles(location))) {
-            if (animal != this && animal.getClass() != getClass()) same.add(animal);
+            if (animal != this && animal.getClass() != getClass()) different.add(animal);
         }
-        return same;
+        return different;
     }
-
-
-
 
 }

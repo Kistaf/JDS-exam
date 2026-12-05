@@ -1,20 +1,19 @@
 package models.animals;
 
-import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.plants.Grass;
 import models.structures.Carcass;
 import models.structures.WolfDen;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import registry.Registry;
+import utils.CollectionUtils;
 import utils.LocationUtils;
 import utils.ThemeReader;
 
-import java.awt.*;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -22,351 +21,706 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class WolfTest {
+    private World world;
+    private Wolf wolf;
 
-    static void setUp(Program p, World w, ThemeReader r) throws IOException {
-        DisplayInformation d4 = new DisplayInformation(Color.gray, "wolf-small");
-        DisplayInformation d5 = new DisplayInformation(Color.DARK_GRAY, "hole");
-        DisplayInformation d6 = new DisplayInformation(Color.orange, "carcass");
-
-        p.setDisplayInformation(Wolf.class, d4);
-        p.setDisplayInformation(WolfDen.class, d5);
-        p.setDisplayInformation(Carcass.class, d6);
-
-        Registry.load(w, r.getEntities());
-    }
-
-    static void setUp(Program p) {
-        DisplayInformation d4 = new DisplayInformation(Color.gray, "wolf-small");
-        DisplayInformation d5 = new DisplayInformation(Color.DARK_GRAY, "hole");
-        DisplayInformation d6 = new DisplayInformation(Color.orange, "carcass");
-
-        p.setDisplayInformation(Wolf.class, d4);
-        p.setDisplayInformation(WolfDen.class, d5);
-        p.setDisplayInformation(Carcass.class, d6);
+    @BeforeEach
+    void setUp() {
+        Program p = new Program(10, 800, 200);
+        world = p.getWorld();
+        wolf = new Wolf(new WolfPack());
+        world.setTile(new Location(1, 1), wolf);
     }
 
     @Test
-    void singleWolfMapPlacement() throws IOException {
-        //on empty tile
-        ThemeReader r = new ThemeReader("resources/tema/tema2/week-2/SingleWolfTestFile.txt");
-        Program p = new Program(r.getWorldSize(), 800, 200);
-        World w = p.getWorld();
-        setUp(p, w, r);
+    void performEatWhenCarcassNearby() {
+        Carcass carcass = new Carcass(100);
+        world.setTile(new Location(1,2), carcass);
+        wolf.energy = 25;
+        wolf.performEat(world);
 
-        assertEquals(Wolf.class, w.getTile(new Location(0,0)).getClass());
+        assertEquals(30, wolf.energy);
+    }
 
-        //on tile with nonblocking
-        Program p2 = new Program(1, 800, 200);
-        setUp(p2);
-        World w2 = p2.getWorld();
+    @Test
+    void performEatWhenCarcassOffMap() {
+        Carcass carcass = new Carcass(100);
+        world.add(carcass);
+        wolf.energy = 25;
+        wolf.performEat(world);
 
-        w2.setTile(new Location(0,0), new Grass(1));
-        w2.setTile(new Location(0,0), new Wolf());
+        assertEquals(25, wolf.energy);
+    }
 
-        assertEquals(Wolf.class, w2.getTile(new Location(0,0)).getClass());
+    @Test
+    void performEatWhenNoCarcass() {
+        wolf.energy = 25;
+        wolf.performEat(world);
 
-        //on tile with blocking
-        String m = null;
-        try{
-            w2.setTile(new Location(0,0), new Wolf());
-        } catch (RuntimeException e) {
-            m = e.getMessage();
+        assertEquals(25, wolf.energy);
+    }
+
+    @Test
+    void performEatWhenCarcassOffMapAndWolfOffMap() {
+        Carcass carcass = new Carcass(100);
+        world.add(carcass);
+        wolf.energy = 25;
+        world.remove(wolf);
+        wolf.performEat(world);
+
+        assertEquals(25, wolf.energy);
+    }
+
+    @Test
+    void performEatWhenNoCarcassAndWolfOffMap() {
+        wolf.energy = 25;
+        world.remove(wolf);
+        wolf.performEat(world);
+
+        assertEquals(25, wolf.energy);
+    }
+
+    @Test
+    void performMoveWhenNotSurrounded() {
+        Location locationBeforeMove = world.getLocation(wolf);
+        wolf.performMove(world);
+        Location locationAfterMove = world.getLocation(wolf);
+
+        assertTrue(locationAfterMove != locationBeforeMove);
+    }
+
+    @Test
+    void performMoveWhenSurrounded() {
+        for (Location location : world.getSurroundingTiles(world.getLocation(wolf))){
+            world.setTile(location, new Wolf());
         }
 
-        assertNotNull(m);
+        Location locationBeforeMove = world.getLocation(wolf);
+        wolf.performMove(world);
+        Location locationAfterMove = world.getLocation(wolf);
 
+        assertTrue(locationAfterMove == locationBeforeMove);
     }
 
     @Test
-    void die() throws IOException {
-        //on map
-        ThemeReader r = new ThemeReader("resources/tema/tema2/week-2/SingleWolfTestFile.txt");
-        Program p = new Program(r.getWorldSize(), 800, 200);
-        World w = p.getWorld();
-        setUp(p, w, r);
+    void performMoveWhenOffMap() {
+        world.remove(wolf);
+        String message = null;
+        try {
+            wolf.performMove(world);
+        }
+        catch (RuntimeException e){
+            message = e.getMessage();
+        }
 
-        Wolf wolf = (Wolf) w.getTile(new Location(0,0));
-        wolf.die(w);
-
-        assertEquals(Carcass.class, w.getTile(new Location(0, 0)).getClass());
-        assertFalse(w.getEntities().containsKey(Wolf.class));
-
-        //not on map
-        Program p2 = new Program(1, 800, 200);
-        setUp(p2);
-        World w2 = p2.getWorld();
-
-        WolfPack wolfPack = new WolfPack();
-        Wolf wolf2 = new Wolf(wolfPack);
-        w2.setTile(new Location(0,0), wolf2);
-        w2.remove(wolf2);
-        wolf2.die(w2);
-
-        assertFalse(w2.getEntities().containsKey(Wolf.class));
-        assertFalse(w2.getEntities().containsKey(Carcass.class));
+        assertEquals("Cannot move wolf when off map", message);
+        assertNull(world.getEntities().get(wolf));
     }
 
     @Test
-    void performHunt() {
-        //When wolf is not surrounded by blocking objects
-        Program p = new Program(10, 800, 200);
-        setUp(p);
+    void performFollowPackWhenNotSurrounded() {
+        Location wolf2Loc = new Location(9,1);
+        Wolf wolf2 = new Wolf(wolf.getBoundPack());
+        world.setTile(wolf2Loc, wolf2);
 
-        World w = p.getWorld();
-        Wolf wolf = new Wolf(new WolfPack());
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, wolf2Loc);
+
+            wolf.performFollowPack(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, wolf2Loc);
+
+            assertTrue(locationAfterMove != locationBeforeMove);
+            assertTrue(distanceAfterMove < distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performFollowPackWhenSurrounded() {
+        for (Location location : world.getSurroundingTiles(world.getLocation(wolf))){
+            world.setTile(location, new Wolf());
+        }
+
+        Location wolf2Loc = new Location(9,1);
+        Wolf wolf2 = new Wolf(wolf.getBoundPack());
+        world.setTile(wolf2Loc, wolf2);
+
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, wolf2Loc);
+
+            wolf.performFollowPack(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, wolf2Loc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performFollowPackWhenTargetIsSurrounded() {
+        Location wolf2Loc = new Location(9,1);
+        Wolf wolf2 = new Wolf(wolf.getBoundPack());
+        world.setTile(wolf2Loc, wolf2);
+
+        for (Location location : world.getSurroundingTiles(world.getLocation(wolf2))){
+            world.setTile(location, new Wolf());
+        }
+
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, wolf2Loc);
+
+            wolf.performFollowPack(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, wolf2Loc);
+
+            assertTrue(locationAfterMove != locationBeforeMove);
+            assertTrue(distanceAfterMove < distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performFollowPackWhenPackIsNull() {
+        wolf.setBoundPack(null);
+
+        for(int i = 0; i < 5; i++){
+            String message = null;
+            Location locationBeforeMove = world.getLocation(wolf);
+
+            try {
+                wolf.performFollowPack(world);
+            } catch (RuntimeException e) {
+                message = e.getMessage();
+            }
+
+            Location locationAfterMove = world.getLocation(wolf);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertEquals("Cannot follow wolfpack when wolfpack is null", message);
+        }
+    }
+
+    @Test
+    void performHuntWhenNotSurrounded() {
         Rabbit rabbit = new Rabbit();
-        Location wolfLoc = new Location(0,0);
-        w.setCurrentLocation(wolfLoc);
-        Location rabbitLoc = new Location(9,0);
-        w.setTile(wolfLoc, wolf);
-        w.setTile(rabbitLoc, rabbit);
+        Location rabbitLoc = new Location(9, 1);
+        world.setTile(rabbitLoc, rabbit);
         wolf.getBoundPack().setPrey(rabbit);
 
-        for(int i = 0; i < 8; i++){
-            double prevEnergy = rabbit.energy;
-            Location previousLoc = w.getLocation(wolf);
-            double prevDist = LocationUtils.dist2(previousLoc, w.getLocation(rabbit));
-            wolf.performHunt(w);
-            double dist = LocationUtils.dist2(w.getLocation(wolf), w.getLocation(rabbit));
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
 
-            assertTrue(dist != prevDist);
-            assertTrue(rabbit.energy == prevEnergy);
-        }
+            wolf.performHunt(world);
 
-        double prevEnergy = rabbit.energy;
-        Location previousLoc = w.getLocation(wolf);
-        double prevDist = LocationUtils.dist2(previousLoc, w.getLocation(rabbit));
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
 
-        wolf.performHunt(w);
-
-        double dist = LocationUtils.dist2(w.getLocation(wolf), w.getLocation(rabbit));
-
-        assertTrue(rabbit.energy != prevEnergy);
-        assertTrue(dist == prevDist);
-
-        //When wolf is surrounded by blocking objects
-        Program p2 = new Program(10, 800, 200);
-        setUp(p);
-
-        World w2 = p2.getWorld();
-        Wolf wolf2 = new Wolf(new WolfPack());
-        Rabbit rabbit2 = new Rabbit();
-        Location wolfLoc2 = new Location(0,0);
-        w2.setCurrentLocation(wolfLoc2);
-        Location rabbitLoc2 = new Location(9,0);
-        w2.setTile(wolfLoc2, wolf2);
-        w2.setTile(rabbitLoc2, rabbit2);
-        wolf2.getBoundPack().setPrey(rabbit2);
-
-        w2.setTile(new Location(0, 1), new Wolf());
-        w2.setTile(new Location(1, 0), new Wolf());
-        w2.setTile(new Location(1, 1), new Wolf());
-
-        Location previousLoc2 = w2.getLocation(wolf2);
-        double prevDist2 = LocationUtils.dist2(previousLoc2, w2.getLocation(rabbit2));
-
-        wolf2.performHunt(w2);
-
-        double dist2 = LocationUtils.dist2(w2.getLocation(wolf2), w2.getLocation(rabbit2));
-
-        assertTrue(dist2 == prevDist2);
-
-    }
-
-    @Test
-    void performEat() {
-        //When carcass is on map
-        Program p = new Program(3, 800, 200);
-        setUp(p);
-
-        World w = p.getWorld();
-        Wolf wolf = new Wolf(new WolfPack());
-        Carcass carcass = new Carcass(100);
-        Location wolfLoc = new Location(0,0);
-        Location carcassLoc = new Location(1,0);
-        w.setTile(wolfLoc, wolf);
-        w.setTile(carcassLoc, carcass);
-
-        wolf.decreaseEnergy(wolf.maxEnergy() * 0.9);
-        double prevEnergy = wolf.energy;
-
-        wolf.performEat(w);
-
-        assertTrue(wolf.energy > prevEnergy);
-
-        //when carcass is not on map
-        w.remove(carcass);
-        prevEnergy = wolf.energy;
-
-        wolf.performEat(w);
-
-        assertTrue(wolf.energy == prevEnergy);
-
-        //when carcass in not nearby
-        w.setTile(new Location(2, 2), carcass);
-        prevEnergy = wolf.energy;
-
-        wolf.performEat(w);
-
-        assertTrue(wolf.energy == prevEnergy);
-
-        //when carcass doesn't exist
-        w.delete(carcass);
-        prevEnergy = wolf.energy;
-
-        wolf.performEat(w);
-
-        assertTrue(wolf.energy == prevEnergy);
-    }
-
-    @Test
-    void performFollowPack() {
-        Program p = new Program(10, 800, 200);
-        setUp(p);
-
-        World w = p.getWorld();
-        WolfPack wolfpack = new WolfPack();
-        Wolf wolf1 = new Wolf(wolfpack);
-        Wolf wolf2 = new Wolf(wolfpack);
-        Location wolf1Loc = new Location(0,0);
-        Location wolf2Loc = new Location(1,9);
-        w.setTile(wolf1Loc, wolf1);
-        w.setTile(wolf2Loc, wolf2);
-
-        for(int i = 0; i < 8; i++){
-            w.setCurrentLocation(w.getLocation(wolf2));
-            wolf2.performMoveTowardsTarget(w, new Location(9,9));
-
-            Location previousLoc = w.getLocation(wolf1);
-            double prevDist = LocationUtils.dist2(previousLoc, w.getLocation(wolf2));
-            wolf1.performFollowPack(w);
-            double dist = LocationUtils.dist2(w.getLocation(wolf1), w.getLocation(wolf2));
-
-            assertTrue(dist != prevDist);
+            assertTrue(locationAfterMove != locationBeforeMove);
+            assertTrue(distanceAfterMove < distanceBeforeMove);
         }
     }
 
     @Test
-    void sameWolfPack() throws IOException {
-        ThemeReader r = new ThemeReader("resources/tema/tema2/week-2/MultipleWolfTestFile.txt");
-        Program p = new Program(r.getWorldSize(), 800, 200);
-        World w = p.getWorld();
-        setUp(p, w, r);
+    void performHuntWhenSurrounded() {
+        Rabbit rabbit = new Rabbit();
+        Location rabbitLoc = new Location(9, 1);
+        world.setTile(rabbitLoc, rabbit);
+        wolf.getBoundPack().setPrey(rabbit);
 
-        Set<WolfPack> wolfPackSet = new HashSet<>();
-        List<WolfPack> wolfPackList = new ArrayList<>();
+        for (Location location : world.getSurroundingTiles(world.getLocation(wolf))){
+            world.setTile(location, new Wolf());
+        }
 
-        for (Object object : w.getEntities().keySet()){
-            if(object instanceof Wolf){
-                wolfPackSet.add(((Wolf) object).getBoundPack());
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performHuntWhenPreyIsSurrounded() {
+        Rabbit rabbit = new Rabbit();
+        Location rabbitLoc = new Location(9, 1);
+        world.setTile(rabbitLoc, rabbit);
+        wolf.getBoundPack().setPrey(rabbit);
+
+        for (Location location : world.getSurroundingTiles(world.getLocation(rabbit))){
+            world.setTile(location, new Wolf());
+        }
+
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove != locationBeforeMove);
+            assertTrue(distanceAfterMove < distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performHuntWhenPreyIsOffMap() {
+        Rabbit rabbit = new Rabbit();
+        Location rabbitLoc = new Location(9, 1);
+        world.add(rabbit);
+        wolf.getBoundPack().setPrey(rabbit);
+
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performHuntWhenPreyDoesntExistInWorld() {
+        Rabbit rabbit = new Rabbit();
+        Location rabbitLoc = new Location(9, 1);
+        wolf.getBoundPack().setPrey(rabbit);
+
+        for(int i = 0; i < 5; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+        }
+    }
+
+    @Test
+    void performHuntWhenPreyIsNull() {
+        wolf.getBoundPack().setPrey(null);
+
+        for(int i = 0; i < 5; i++){
+            String message = null;
+            Location locationBeforeMove = world.getLocation(wolf);
+
+            try {
+                wolf.performHunt(world);
+            } catch (RuntimeException e) {
+                message = e.getMessage();
+            }
+
+            Location locationAfterMove = world.getLocation(wolf);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertEquals("Cannot hunt prey when prey is null", message);
+        }
+    }
+
+    @Test
+    void performHuntWhenCloseToRabbitPrey(){
+        Rabbit rabbit = new Rabbit();
+        Location rabbitLoc = new Location(2, 1);
+        world.setTile(rabbitLoc, rabbit);
+        wolf.getBoundPack().setPrey(rabbit);
+
+        for(int i = 1; i < 4; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+            assertEquals(30 - 10 * i, rabbit.energy);
+        }
+    }
+
+    @Test
+    void performHuntWhenCloseToWolfPrey(){
+        Wolf wolf2 = new Wolf();
+        Location rabbitLoc = new Location(2, 1);
+        world.setTile(rabbitLoc, wolf2);
+        wolf.getBoundPack().setPrey(wolf2);
+
+        for(int i = 1; i < 4; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+            assertEquals(42.5 - 10 * i, wolf2.energy);
+        }
+    }
+    @Test
+    void performHuntWhenCloseToBearPrey(){
+        Bear bear = new Bear();
+        Location rabbitLoc = new Location(2, 1);
+        world.setTile(rabbitLoc, bear);
+        wolf.getBoundPack().setPrey(bear);
+
+        for(int i = 1; i < 4; i++){
+            Location locationBeforeMove = world.getLocation(wolf);
+            double distanceBeforeMove = LocationUtils.dist2(locationBeforeMove, rabbitLoc);
+
+            wolf.performHunt(world);
+
+            Location locationAfterMove = world.getLocation(wolf);
+            double distanceAfterMove = LocationUtils.dist2(locationAfterMove, rabbitLoc);
+
+            assertTrue(locationAfterMove == locationBeforeMove);
+            assertTrue(distanceAfterMove == distanceBeforeMove);
+            assertEquals(85 - 10 * i, bear.energy);
+        }
+    }
+
+
+    @Test
+    void performMakeDenOnEmptyTile() {
+        wolf.performMakeDen(world);
+        assertEquals(WolfDen.class, world.getNonBlocking(world.getLocation(wolf)).getClass());
+    }
+
+    @Test
+    void performMakeDenOnNonBlockingDestructableTile() {
+        world.setTile(world.getLocation(wolf), new Grass(1));
+        wolf.performMakeDen(world);
+        assertEquals(WolfDen.class, world.getNonBlocking(world.getLocation(wolf)).getClass());
+    }
+
+    @Test
+    void performMakeDenOnNonBlockingTile() {
+        WolfDen wolfDen = new WolfDen();
+        world.setTile(world.getLocation(wolf), wolfDen);
+        wolf.performMakeDen(world);
+        assertEquals(wolfDen, world.getNonBlocking(world.getLocation(wolf)));
+    }
+
+    @Test
+    void performEnterDenWhenOnDen() {
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+
+        wolf.performEnterDen(world);
+
+        assertTrue(wolfDen.getOccupyingWolfs().contains(wolf));
+        assertFalse(world.isOnTile(wolf));
+        assertEquals(1, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void performEnterDenWhenDenIsNull() {
+        wolf.getBoundPack().setWolfDen(null);
+        String message = null;
+
+        try {
+            wolf.performEnterDen(world);
+        }
+        catch (NullPointerException e){
+            message = e.getMessage();
+        }
+
+        assertEquals("Cannot enter wolfden when wolfden is null",message);
+        assertTrue(world.isOnTile(wolf));
+    }
+
+    @Test
+    void performEnterDenWhenDenIsOffMap() {
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.add(wolfDen);
+
+        String message = null;
+
+        try {
+            wolf.performEnterDen(world);
+        }
+        catch (RuntimeException e){
+            message = e.getMessage();
+        }
+
+        assertEquals("Cannot enter wolfden when wolfden is off map",message);
+        assertFalse(wolfDen.getOccupyingWolfs().contains(wolf));
+        assertTrue(world.isOnTile(wolf));
+    }
+
+    @Test
+    void performEnterDenWhenDenHasOneWolf() {
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+        wolfDen.enter(new Wolf());
+
+        wolf.performEnterDen(world);
+
+        assertTrue(wolfDen.getOccupyingWolfs().contains(wolf));
+        assertFalse(world.isOnTile(wolf));
+        assertEquals(2, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void performEnterDenWhenDenHasTwoWolfs() {
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+        wolfDen.enter(new Wolf());
+        wolfDen.enter(new Wolf());
+
+        wolf.performEnterDen(world);
+
+        assertTrue(wolfDen.getOccupyingWolfs().contains(wolf));
+        assertFalse(world.isOnTile(wolf));
+        assertEquals(3, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void performExitDenWhenNotBlocked() {
+        WolfDen wolfDen = new WolfDen();
+        Location wolfDenLoc = new Location(1,1);
+        world.setTile(wolfDenLoc, wolfDen);
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        wolf.performEnterDen(world);
+
+        wolf.performExitDen(world);
+
+        assertEquals(wolf, world.getTile(wolfDenLoc));
+        assertFalse(wolfDen.getOccupyingWolfs().contains(wolf));
+        assertEquals(0, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void performExitDenWhenBlocked() {
+        WolfDen wolfDen = new WolfDen();
+        Wolf wolf2 = new Wolf();
+        Location wolfDenLoc = new Location(1,1);
+        world.setTile(wolfDenLoc, wolfDen);
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        wolf.performEnterDen(world);
+        world.setTile(wolfDenLoc, wolf2);
+
+        wolf.performExitDen(world);
+
+        assertEquals(wolf2, world.getTile(wolfDenLoc));
+        assertTrue(wolfDen.getOccupyingWolfs().contains(wolf));
+        assertEquals(1, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void performExitDenWhenOutsideDen() {
+        WolfDen wolfDen = new WolfDen();
+        Location wolfDenLoc = new Location(2,1);
+        world.setTile(wolfDenLoc, wolfDen);
+        wolf.getBoundPack().setWolfDen(wolfDen);
+
+        Location locationBeforeMove = world.getLocation(wolf);
+        String message = null;
+        try {
+            wolf.performExitDen(world);
+        } catch (RuntimeException e) {
+            message = e.getMessage();
+        }
+
+
+        Location locationAfterMove = world.getLocation(wolf);
+
+        assertEquals("Cannot exit den when not inside den", message);
+        assertTrue(locationAfterMove == locationBeforeMove);
+        assertEquals(0, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void canExitDenWhenTileEmpty(){
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(2,1), wolfDen);
+
+        assertTrue(wolf.canExitDen(world));
+    }
+
+    @Test
+    void canExitDenWhenTileIsNotEmpty(){
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+
+        assertFalse(wolf.canExitDen(world));
+    }
+
+
+    @Test
+    void performReproductionWhenOtherWolfIsNull() {
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+        wolf.performEnterDen(world);
+
+        String message = null;
+        try {
+            wolf.performReproduction(world, null);
+        } catch (NullPointerException e) {
+            message = e.getMessage();
+        }
+
+        assertEquals("Cannot reproduce with null", message);
+        assertEquals(42.5, wolf.energy);
+        assertEquals(1, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void performReproductionWhenOtherWolfIsNotNull() {
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+        wolf.performEnterDen(world);
+        Wolf wolf2 = new Wolf();
+        wolfDen.enter(wolf2);
+
+        wolf.performReproduction(world, wolf2);
+
+        assertEquals(27.5, wolf.energy);
+        assertEquals(3, wolfDen.getOccupyingWolfs().size());
+    }
+
+    @Test
+    void dieWhenOutsideDen() {
+        WolfPack wolfPack = wolf.getBoundPack();
+        wolf.die(world);
+
+        assertFalse(world.contains(wolf));
+        assertFalse(wolfPack.getWolfs().contains(wolf));
+    }
+
+    @Test
+    void dieWhenInsideDen() {
+        WolfPack wolfPack = wolf.getBoundPack();
+        WolfDen wolfDen = new WolfDen();
+        wolf.getBoundPack().setWolfDen(wolfDen);
+        world.setTile(new Location(1,1), wolfDen);
+        wolf.performEnterDen(world);
+
+        wolf.die(world);
+
+        assertFalse(world.contains(wolf));
+        assertFalse(wolfPack.getWolfs().contains(wolf));
+        assertFalse(wolfDen.getOccupyingWolfs().contains(wolf));
+    }
+
+    @Test
+    void placementOfOneWolf() throws IOException {
+        ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-1ab.txt");
+
+        Program p2 = new Program(reader.getWorldSize(), 800, 500);
+        World w = p2.getWorld();
+
+        Registry.load(w, reader.getEntities());
+
+        Set<Location> map = new HashSet<>();
+        for (int x = 0; x < w.getSize(); x++){
+            for (int y = 0; y < w.getSize(); y++){
+                map.add(new Location(x,y));
             }
         }
 
-        for (WolfPack wolfPack : wolfPackSet){
-            wolfPackList.add(wolfPack);
+        assertEquals(1, w.getEntities().size());
+        assertEquals(1, w.getAll(Wolf.class, map).size());
+    }
+
+    @Test
+    void placementOfThreeWolfsInSamePack() throws IOException {
+        ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-2a.txt");
+
+        Program p = new Program(reader.getWorldSize(), 800, 500);
+        World w = p.getWorld();
+
+        Registry.load(w, reader.getEntities());
+
+        Set<Location> map = new HashSet<>();
+        for (int x = 0; x < w.getSize(); x++){
+            for (int y = 0; y < w.getSize(); y++){
+                map.add(new Location(x,y));
+            }
         }
 
+        List<Wolf> wolfList = w.getAll(Wolf.class, map).stream().toList();
+        WolfPack wolfPack = wolfList.get(0).getBoundPack();
+
+        assertEquals(3, wolfList.size());
+        for (Wolf wolf : wolfList){
+            assertEquals(wolfPack, wolf.getBoundPack());
+        }
+    }
+
+    @Test
+    void placementOfSixWolfsInTwoDifferentPacks() throws IOException {
+        ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-3a.txt");
+
+        Program p = new Program(reader.getWorldSize(), 800, 500);
+        World w = p.getWorld();
+
+        Registry.load(w, reader.getEntities());
+
+        Set<Location> map = new HashSet<>();
+        for (int x = 0; x < w.getSize(); x++){
+            for (int y = 0; y < w.getSize(); y++){
+                map.add(new Location(x,y));
+            }
+        }
+
+        List<Wolf> wolfList = w.getAll(Wolf.class, map).stream().toList();
+        Set<WolfPack> wolfPackSet = new HashSet<>();
+        for (Wolf wolf : wolfList){
+            wolfPackSet.add(wolf.getBoundPack());
+        }
+        List<WolfPack> wolfPackList = wolfPackSet.stream().toList();
         WolfPack wolfPack0 = wolfPackList.get(0);
         WolfPack wolfPack1 = wolfPackList.get(1);
+        int wolfsInPack0 = 0;
+        int wolfsInPack1 = 0;
+        for (Wolf wolf : wolfList){
+            if (wolf.getBoundPack() == wolfPack0){
+                wolfsInPack0 += 1;
+            }
+            else if (wolf.getBoundPack() == wolfPack1){
+                wolfsInPack1 += 1;
+            }
+        }
 
-        assertEquals(2, wolfPackSet.size());
-        assertTrue(wolfPack0.getWolfs().size() > 0);
-        assertTrue(wolfPack1.getWolfs().size() > 0);
-        assertTrue(wolfPack0.getWolfs().size() != wolfPack1.getWolfs().size());
-
-    }
-
-    @Test
-    void performMakeDen() {
-        Program p = new Program(1, 800, 200);
-        setUp(p);
-
-        World w = p.getWorld();
-        WolfPack wolfPack = new WolfPack();
-        Wolf wolf1 = new Wolf(wolfPack);
-        w.setCurrentLocation(new Location(0,0));
-        w.setTile(w.getCurrentLocation(), wolf1);
-        wolf1.performMakeDen(w);
-
-        assertTrue(w.containsNonBlocking(w.getCurrentLocation()));
-        assertTrue(wolfPack.getWolfDen() != null);
-    }
-
-    @Test
-    void performReproduction() {
-        Program p = new Program(1, 800, 200);
-        setUp(p);
-        World w = p.getWorld();
-
-        WolfPack wolfPack = new WolfPack();
-
-        Wolf wolf1 = new Wolf(wolfPack);
-        wolf1.energy = wolf1.maxEnergy();
-        wolf1.age = wolf1.maxAge() * 0.3;
-
-        Wolf wolf2 = new Wolf(wolfPack);
-        wolf2.energy = wolf2.maxEnergy();
-        wolf2.age = wolf2.maxAge() * 0.3;
-
-        w.setCurrentLocation(new Location(0,0));
-
-        w.setTile(w.getCurrentLocation(), wolf1);
-        wolf1.performMakeDen(w);
-        wolf1.performEnterDen(w);
-
-        w.setTile(w.getCurrentLocation(), wolf2);
-        wolf2.performEnterDen(w);
-
-        wolf1.performReproduction(w, wolf2);
-
-        assertEquals(wolf1.maxEnergy() * 0.75, wolf1.energy);
-        assertEquals(wolf2.maxEnergy() * 0.75, wolf2.energy);
-        assertFalse(wolf1.canReproduce());
-        assertFalse(wolf2.canReproduce());
-        assertEquals(3, wolfPack.getWolfDen().getOccupyingWolfs().size());
+        assertEquals(6, wolfList.size());
+        assertEquals(2, wolfPackList.size());
+        assertEquals(3, wolfsInPack0);
+        assertEquals(3, wolfsInPack1);
 
     }
 
-
-    @Test
-    void wolfVSWolf() {
-        Program p = new Program(5, 800, 200);
-        setUp(p);
-        World w = p.getWorld();
-
-        WolfPack redWolfPack = new WolfPack();
-        WolfPack blueWolfPack = new WolfPack();
-
-        Wolf redWolf = new Wolf(redWolfPack);
-        redWolf.energy = redWolf.maxEnergy();
-
-        Wolf blueWolf0 = new Wolf(blueWolfPack);
-        blueWolf0.energy = blueWolf0.maxEnergy();
-
-        Wolf blueWolf1 = new Wolf(blueWolfPack);
-        blueWolf1.energy = blueWolf1.maxEnergy();
-
-        Wolf blueWolf2 = new Wolf(blueWolfPack);
-        blueWolf2.energy = blueWolf2.maxEnergy();
-
-        w.setCurrentLocation(new Location(0,0));
-        w.setTile(new Location(0,0), redWolf);
-        w.setTile(new Location(1,0), blueWolf0);
-        w.setTile(new Location(4,4), blueWolf1);
-        w.setTile(new Location(3,4), blueWolf2);
-
-        redWolf.performMakeDen(w);
-        blueWolf0.performMakeDen(w);
-        redWolf.act(w);
-        blueWolf0.act(w);
-        blueWolf1.act(w);
-        blueWolf2.act(w);
-
-        assertTrue(redWolf.energy < redWolf.maxEnergy());
-        assertTrue(blueWolf0.energy < blueWolf0.maxEnergy());
-        assertTrue(redWolf.energy == blueWolf0.energy);
-        assertTrue(blueWolf1.energy > blueWolf0.energy);
-        assertTrue(blueWolf2.energy > blueWolf0.energy);
-
-    }
 }

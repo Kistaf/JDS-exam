@@ -19,7 +19,7 @@ public class Main {
         try {
             ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/tf2-1.txt");
 
-            Program p = new Program(reader.getWorldSize(), 800, 200);
+            Program p = new Program(reader.getWorldSize(), 800, 500);
             World w = p.getWorld();
 
             DisplayInformation d1 = new DisplayInformation(Color.green, "grass");

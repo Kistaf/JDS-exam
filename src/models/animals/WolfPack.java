@@ -19,7 +19,7 @@ public class WolfPack {
     }
 
     public void checkPrayStatus(World world){
-        if (prey != null && !world.getEntities().containsKey(prey)){
+        if (prey != null && !world.contains(prey)){
             setPrey(null);
         }
     }

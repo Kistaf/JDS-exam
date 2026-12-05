@@ -19,26 +19,28 @@ class RabbitTest {
         Program p = new Program(10, 800, 200);
         world = p.getWorld();
 
-        rabbit = new Rabbit();
-        world.setTile(new Location(1, 1), rabbit);
+        rabbit = new Rabbit(9.75, 20, 1);
+        Location loc = new Location(5, 5);
+        world.setTile(loc, rabbit);
+        world.setCurrentLocation(loc);
     }
 
     @Test
     void getEnergyReturnsExpectedValue() {
-        assertEquals(30, rabbit.getEnergy());
+        assertEquals(20, rabbit.getEnergy());
     }
 
     @Test
     void maxEnergyReturnsExpectedValue() {
-        int expectedValue = 30;
+        double expectedValue = 20.25;
         assertEquals(expectedValue, rabbit.maxEnergy());
     }
 
     @Test
     void actingChangesMaxEnergy() {
-        assertEquals(30, rabbit.maxEnergy());
+        assertEquals(20.25, rabbit.maxEnergy());
         rabbit.act(world);
-        assertEquals(29.75, rabbit.maxEnergy());
+        assertEquals(20, rabbit.maxEnergy());
     }
 
     @Test
@@ -57,10 +59,6 @@ class RabbitTest {
 
     @Test
     void canEatGrass() {
-        for (int i = 0; i < 10; i++) { // make the rabbit hungry
-            rabbit.act(world);
-        }
-
         Grass grass = new Grass(2);
         Location loc = world.getLocation(rabbit);
         world.setTile(loc, grass);
@@ -72,10 +70,6 @@ class RabbitTest {
 
     @Test
     void eatingChangesEnergyLevel() {
-        for (int i = 0; i < 10; i++) { // make the rabbit hungry
-            rabbit.act(world);
-        }
-
         Grass grass = new Grass(2);
         Location loc = world.getLocation(rabbit);
         world.setTile(loc, grass);
@@ -135,21 +129,15 @@ class RabbitTest {
 
     @Test
     void reproducingResetsTheReproductionCooldown() {
-        for (int i = 0; i < 30; i++) { // make the rabbit hungry
-            rabbit.act(world);
-        }
-
-        assertEquals(0, rabbit.getReproductionCooldown());
+        assertEquals(1, rabbit.getReproductionCooldown());
         rabbit.reproduceExhaust();
-        assertEquals(30, rabbit.getReproductionCooldown());
+        assertEquals(20, rabbit.getReproductionCooldown());
     }
 
     @Test
     void canReproduceReturnsExpectedValue() {
         assertFalse(rabbit.getCanReproduce());
-        for (int i = 0; i < 30; i++) { // wait for cooldown
-            rabbit.act(world);
-        }
+        rabbit.act(world);
         assertTrue(rabbit.getCanReproduce());
     }
 
@@ -166,9 +154,6 @@ class RabbitTest {
 
     @Test
     void sleepingIncreasesEnergyLevel() {
-        for (int i = 0; i < 10; i++) { // make the rabbit hungry
-            rabbit.act(world);
-        }
         double oldEnergyLevel = rabbit.energy;
         rabbit.sleep();
         assertTrue(rabbit.energy > oldEnergyLevel);
@@ -176,25 +161,25 @@ class RabbitTest {
 
     @Test
     void getReproductionEnergyRequiredReturnsExpectedValue() {
-        assertEquals(6, rabbit.getReproductionEnergyRequired());
+        assertEquals(4.05, rabbit.getReproductionEnergyRequired());
     }
 
     @Test
     void getSleepingEnergyRegainValueReturnsExpectedValue() {
-        assertEquals(0.3, rabbit.getSleepingEnergyRegainValue());
+        assertEquals(0.2025, rabbit.getSleepingEnergyRegainValue());
     }
 
     @Test
     void actingChangesGetReproductionEnergyRequired() {
-        assertEquals(6, rabbit.getReproductionEnergyRequired());
+        assertEquals(4.05, rabbit.getReproductionEnergyRequired());
         rabbit.act(world);
-        assertEquals(5.95, rabbit.getReproductionEnergyRequired());
+        assertEquals(4.0, rabbit.getReproductionEnergyRequired());
     }
 
     @Test
     void actingChangesGetSleepingEnergyRegainValue() {
-        assertEquals(0.3, rabbit.getSleepingEnergyRegainValue());
+        assertEquals(0.2025, rabbit.getSleepingEnergyRegainValue());
         rabbit.act(world);
-        assertEquals(0.2975, rabbit.getSleepingEnergyRegainValue());
+        assertEquals(0.2, rabbit.getSleepingEnergyRegainValue());
     }
 }

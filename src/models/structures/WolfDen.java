@@ -1,13 +1,16 @@
 package models.structures;
 
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.NonBlocking;
 import models.animals.Wolf;
 import models.animals.WolfPack;
 
+import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class WolfDen implements NonBlocking {
+public class WolfDen implements NonBlocking, DynamicDisplayInformationProvider {
     private List<Wolf> occupyingWolfs;
 
     public WolfDen(){
@@ -27,4 +30,8 @@ public class WolfDen implements NonBlocking {
     }
 
 
+    @Override
+    public DisplayInformation getInformation() {
+        return new DisplayInformation(Color.DARK_GRAY, "hole");
+    }
 }

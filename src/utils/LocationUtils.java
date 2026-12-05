@@ -120,6 +120,9 @@ public class LocationUtils {
      * @param to The location that's the target
      * @return A Location defining the next best move from point A to B
      */
+    // Source: Google search for pathfinding algorithms commonly used in game-development
+    //         and adapted to our own project's location format.
+    //.        https://www.geeksforgeeks.org/artificial-intelligence/greedy-best-first-search-in-ai/
     public static Location greedyBest(World world, Location from, Location to) {
         Location best = null;
         double bestDist = Double.MAX_VALUE;
@@ -139,6 +142,9 @@ public class LocationUtils {
      * @param to The target location
      * @return A double representing the grid distance between two locations
      */
+    // Source: Google search for pathfinding algorithms commonly used in game-development
+    //         and adapted to our own project's location format.
+    //         https://www.geeksforgeeks.org/artificial-intelligence/greedy-best-first-search-in-ai/
     public static double dist2(Location from, Location to) {
         int dx = from.getX() - to.getX();
         int dy = from.getY() - to.getY();
@@ -150,11 +156,12 @@ public class LocationUtils {
      * @param world The world in which to compute the next best tile
      * @param from The original location
      * @param to The target location
+     * @throws IllegalArgumentException if the provided location coordinates are invalid
      * @return A verified location that's the next best move
      */
     public static Location computeNextBestTile(World world, Location from, Location to) {
         Location bestNextTile = greedyBest(world, from, to);
-        if (bestNextTile == null || !world.isTileEmpty(bestNextTile)) return null;
+        if (bestNextTile == null) throw new IllegalArgumentException("The tile is invalid and out of bounds");
         return bestNextTile;
     }
 }

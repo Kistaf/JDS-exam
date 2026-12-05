@@ -1,6 +1,8 @@
 package models.structures;
 
 import interfaces.Consumable;
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.World;
@@ -10,9 +12,10 @@ import models.plants.Fungi;
 import utils.LocationUtils;
 import utils.NumberUtils;
 
+import java.awt.*;
 import java.util.List;
 
-public class Carcass implements Actor, Consumable {
+public class Carcass implements Actor, Consumable, DynamicDisplayInformationProvider {
     private int maxEnergy;
     private int energy;
     private final int consumeEnergy = 5;
@@ -51,13 +54,14 @@ public class Carcass implements Actor, Consumable {
         }
     }
 
+    // TODO: Test that the fungi can't attempt to spawn on a hole
     public void destroy(World world) {
         Location currLocation = world.getCurrentLocation();
         world.delete(this);
         if (NumberUtils.chancePercentage(20) || this.isInfected) {
             Fungi fungi = new Fungi(this.maxEnergy);
             if (world.getNonBlocking(currLocation) != null) {
-                currLocation = LocationUtils.randomSurroundingFreeTile(world);
+                currLocation = LocationUtils.randomSurroundingNonBlockingFreeTile(world);
             }
             world.setTile(currLocation, fungi);
         }
@@ -80,5 +84,10 @@ public class Carcass implements Actor, Consumable {
     @Override
     public List<Object> consumableBy() {
         return List.of(Wolf.class, Bear.class);
+    }
+
+    @Override
+    public DisplayInformation getInformation() {
+        return new DisplayInformation(Color.BLACK, "carcass");
     }
 }

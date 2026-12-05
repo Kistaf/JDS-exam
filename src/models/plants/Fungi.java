@@ -5,7 +5,6 @@ import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
-import itumulator.world.NonBlocking;
 import itumulator.world.World;
 import models.structures.Carcass;
 import utils.NumberUtils;
@@ -60,7 +59,6 @@ public class Fungi implements Actor, DynamicDisplayInformationProvider, NonBlock
 
     @Override
     public DisplayInformation getInformation() {
-        StringBuilder builder = new StringBuilder("fungi");
-        return new DisplayInformation(Color.GREEN, builder.toString());
+        return new DisplayInformation(Color.GREEN, "fungi");
     }
 }

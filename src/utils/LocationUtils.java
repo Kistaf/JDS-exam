@@ -120,6 +120,9 @@ public class LocationUtils {
      * @param to The location that's the target
      * @return A Location defining the next best move from point A to B
      */
+    // Source: Google search for pathfinding algorithms commonly used in game-development
+    //         and adapted to our own project's location format.
+    //.        https://en.wikipedia.org/wiki/Greedy_algorithm
     public static Location greedyBest(World world, Location from, Location to) {
         Location best = null;
         double bestDist = Double.MAX_VALUE;
@@ -140,6 +143,9 @@ public class LocationUtils {
      * @param to The target location
      * @return A double representing the grid distance between two locations
      */
+    // Source: Google search for pathfinding algorithms commonly used in game-development
+    //         and adapted to our own project's location format.
+    //.        https://en.wikipedia.org/wiki/Greedy_algorithm
     public static double dist2(Location from, Location to) {
         int dx = from.getX() - to.getX();
         int dy = from.getY() - to.getY();

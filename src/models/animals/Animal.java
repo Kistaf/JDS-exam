@@ -46,20 +46,12 @@ public abstract class Animal implements Actor {
 
 
     public void performMoveTowardsTarget(World world, Location targetLoc) {
-        Location nextMove = LocationUtils.greedyBest(world, world.getCurrentLocation(), targetLoc);
-        if (nextMove == null || !world.isTileEmpty(nextMove)) return;
-        world.move(this, nextMove);
-        world.setCurrentLocation(nextMove);
-    }
-
-    protected Location computeRandomTargetLocation(World world, List<Object> targets) {
-        if (world.getEntities().isEmpty()) return null;
-        Set<Location> targetTiles = world.getEntities().keySet().stream()
-                .filter(entity -> targets.contains(entity.getClass()) && world.isOnTile(entity))
-                .map(world::getLocation)
-                .collect(Collectors.toSet());
-
-        return CollectionUtils.randomSetElement(targetTiles);
+        try {
+            Location nextLoc = LocationUtils.computeNextBestTile(world, world.getLocation(this), targetLoc);
+            world.move(this, nextLoc);
+            world.setCurrentLocation(nextLoc);
+        } catch (RuntimeException e) {
+        }
     }
 
     protected void decreaseEnergy(double decreaseBy) {
@@ -78,13 +70,8 @@ public abstract class Animal implements Actor {
     protected abstract double adultAge();
 
     protected void die(World world) {
-        Location location = null;
-        if ((world.isOnTile(this))){
-            world.setCurrentLocation(world.getLocation(this));
-            location = world.getCurrentLocation();
-        }
         world.delete(this);
-        spawnCarcass(world, (int) this.maxEnergy(), location);
+        spawnCarcass(world, (int) this.maxEnergy(), world.getCurrentLocation());
     }
 
     protected void spawnCarcass(World world, int startingEnegy, Location location){

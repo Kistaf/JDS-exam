@@ -8,7 +8,6 @@ import models.plants.Grass;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 
@@ -169,7 +168,7 @@ class LocationUtilsTest {
     }
 
     @Test
-    void computeNextBestTileThrowsAtInvalidLocations() {
+    void computeNextBestTileThrowsAtInvalidLocationParameters() {
         Location a = new Location(10, 10);
         Location b = new Location(20, 10);
         assertThrows(IllegalArgumentException.class, () -> LocationUtils.computeNextBestTile(world, a, b));

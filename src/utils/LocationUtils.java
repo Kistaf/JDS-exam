@@ -151,11 +151,12 @@ public class LocationUtils {
      * @param world The world in which to compute the next best tile
      * @param from The original location
      * @param to The target location
+     * @throws IllegalArgumentException if the provided location coordinates are invalid
      * @return A verified location that's the next best move
      */
     public static Location computeNextBestTile(World world, Location from, Location to) {
         Location bestNextTile = greedyBest(world, from, to);
-        if (bestNextTile == null || !world.isTileEmpty(bestNextTile)) return null;
+        if (bestNextTile == null) throw new IllegalArgumentException("The tile is invalid and out of bounds");
         return bestNextTile;
     }
 }

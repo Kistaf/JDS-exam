@@ -1,5 +1,6 @@
 package models.animals;
 
+import exceptions.MissingTargetException;
 import interfaces.Consumable;
 import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
@@ -14,20 +15,20 @@ import utils.NumberUtils;
 
 import java.awt.*;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Rabbits are an animal of the world simulation.
- * The wander around the world looking for grass to eat,
+ * It wanders around the world looking for grass to eat,
  * dig holes and reproduce with other rabbits sharing the same RabbitHole.
  */
 public class Rabbit extends Animal implements DynamicDisplayInformationProvider {
     private RabbitHole boundRabbitHole;
     private Object nightMovementTarget;
     private Object dayMovementTarget;
-    private double BASE_ENERGY = 30;
+    private final double BASE_ENERGY = 30;
     private final double MIN_ENERGY = 10;
-    private final double MAX_AGE = 50;
-    private int reproductionCooldown = 30;
+    private int reproductionCooldown = 20;
 
     /**
      * Initialize a base Rabbit
@@ -68,27 +69,22 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
             boolean searchForGrass = NumberUtils.chancePercentage(60);
             if (searchForGrass) {
                 Set<Grass> grassSet = CollectionUtils.allEntitiesOfType(world, Grass.class);
-                Grass grassTarget = CollectionUtils.randomSetElement(grassSet);
-                if (grassTarget == null) return;
-                this.dayMovementTarget = grassTarget;
-            } else {
+                this.dayMovementTarget = CollectionUtils.randomSetElement(grassSet);
+            } else { // stay close to desired mate for reproduction during the night
                 Set<Rabbit> rabbitSet = CollectionUtils.allEntitiesOfType(world, Rabbit.class);
-                Rabbit mateTarget = CollectionUtils.randomSetElement(rabbitSet);
-                if (mateTarget == null) return;
-                this.dayMovementTarget = mateTarget;
+                this.dayMovementTarget = CollectionUtils.randomSetElement(rabbitSet);
             }
         }
 
         Location currentLoc = world.getLocation(this);
 
         try {
-            if (this.dayMovementTarget == null) throw new IllegalArgumentException();
+            if (this.dayMovementTarget == null) throw new MissingTargetException("The DayMovementTarget is null");
             Location targetLoc = world.getLocation(this.dayMovementTarget);
             Location nextLoc = LocationUtils.computeNextBestTile(world, currentLoc, targetLoc);
-            if (nextLoc == null) throw new IllegalArgumentException();
             world.move(this, nextLoc);
             world.setCurrentLocation(nextLoc);
-        } catch (IllegalArgumentException e) {
+        } catch (RuntimeException e) {
             this.performRandomMove(world);
         }
 
@@ -104,44 +100,29 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         if (!world.isOnTile(this)) return;
 
         this.dayMovementTarget = null;
-        Location currentLoc = world.getLocation(this);
 
-        if (isStandingOnRabbitHole(world)) {
-            RabbitHole hole = (RabbitHole) world.getNonBlocking(currentLoc);
-            this.enterRabbitHole(world, hole);
-            return;
-        }
-
-        boolean shouldDigRabbitHole = NumberUtils.chancePercentage(10);
-        if (this.boundRabbitHole == null && shouldDigRabbitHole) {
-            this.attemptRabbitHoleDigging(world);
-            if (this.boundRabbitHole != null) return;
-        }
-
+        if (this.handleRabbitHoles(world)) return;
 
         // determine target for the night
         if (this.nightMovementTarget == null) {
-            if (this.boundRabbitHole != null) {
-                this.nightMovementTarget = this.boundRabbitHole;
-            } else {
+            if (this.boundRabbitHole != null) this.nightMovementTarget = this.boundRabbitHole;
+            else {
                 Set<RabbitHole> holes = CollectionUtils.allEntitiesOfType(world, RabbitHole.class);
-                if (!holes.isEmpty()) {
-                    this.nightMovementTarget = CollectionUtils.randomSetElement(holes);
-                }
+                this.nightMovementTarget = CollectionUtils.randomSetElement(holes);
             }
         }
 
-        // no rabbit holes on the map
-        if (this.nightMovementTarget == null) {
-            this.performRandomMove(world);
-        } else {
+        try {
+            if (this.nightMovementTarget == null) throw new MissingTargetException("The NightMovementTarget is null");
             Location targetLoc = world.getLocation(this.nightMovementTarget);
-            Location nextLoc = LocationUtils.computeNextBestTile(world, currentLoc, targetLoc);
-            if (nextLoc == null) return;
+            Location nextLoc = LocationUtils.computeNextBestTile(world, world.getCurrentLocation(), targetLoc);
             world.move(this, nextLoc);
             world.setCurrentLocation(nextLoc);
+        } catch (RuntimeException e) {
+            this.performRandomMove(world);
         }
     }
+
 
     /**
      * The method returns a rabbits current energy level
@@ -166,7 +147,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      */
     @Override
     protected double maxAge() {
-        return this.MAX_AGE;
+        return 50;
     }
 
     /**
@@ -241,7 +222,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      */
     public void reproduceExhaust() {
         this.decreaseEnergy(5);
-        this.reproductionCooldown = 30;
+        this.reproductionCooldown = 20;
     }
 
     /**
@@ -296,6 +277,30 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         return this.maxEnergy() * 0.01;
     }
 
+
+    /**
+     * Handles {@link RabbitHole} interactions during the night at the rabbits current location
+     * @param world The world in which the rabbit acts
+     * @return True if the rabbit has entered a {@link RabbitHole}, False otherwise
+     */
+    private boolean handleRabbitHoles(World world) {
+        Location currentLoc = world.getLocation(this);
+
+        if (isStandingOnRabbitHole(world)) {
+            RabbitHole hole = (RabbitHole) world.getNonBlocking(currentLoc);
+            this.enterRabbitHole(world, hole);
+            return true;
+        }
+
+        if (this.boundRabbitHole == null && NumberUtils.chancePercentage(10)) {
+            this.attemptRabbitHoleDigging(world);
+            return this.boundRabbitHole != null;
+        }
+
+        return false;
+    }
+
+
     /**
      * Performs a rabbit-hole digging attempt which has a chance of being successful
      * @param world The world in which the rabbit acts
@@ -315,7 +320,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         StringBuilder builder = new StringBuilder("rabbit");
         if (this.age >= this.adultAge()) builder.append("-large");
         else builder.append("-small");
-        return new DisplayInformation(Color.GREEN, builder.toString(), true);
+        return new DisplayInformation(Color.GREEN, builder.toString());
     }
 
 }

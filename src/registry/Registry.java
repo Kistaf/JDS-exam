@@ -70,12 +70,13 @@ public class Registry {
     }
 
     /**
-     * Map an entity name to an entity object representing the entity
-     * @param name The name of the entity to map to
-     * @param entity A {@link  ThemeReader} entry representing an input line
+     * Map a {@link ThemeReaderEntity} entity to an entity object representing the entity
+     * @param entity A {@link ThemeReader} entry representing an input line
      * @return Returns an {@link Object} representing the mapped entity type based
      */
-    private static Object createEntityObjectFromName(String name, ThemeReaderEntity entity) {
+    private static Object createEntityObject(ThemeReaderEntity entity) {
+        String name = entity.getName();
+        
         return switch (name) {
             case "rabbit" -> new Rabbit();
             case "burrow" -> new RabbitHole();
@@ -104,7 +105,7 @@ public class Registry {
         for (int i = 0; i < entity.getCount(); i++) {
             Location loc = LocationUtils.randomCompletelyFreeTile(world);
             if (loc != null) {
-                Object createdEntity = createEntityObjectFromName(name, entity);
+                Object createdEntity = createEntityObject(entity);
                 world.setTile(loc, createdEntity);
             }
         }

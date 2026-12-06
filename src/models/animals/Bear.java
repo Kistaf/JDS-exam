@@ -29,7 +29,6 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         this.territoryCenter = territoryCenter;
         energy = MAX_ENERGY * 0.85;
         age = 0;
-        imageKey = "bear";
     }
 
     @Override
@@ -205,23 +204,23 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     }
 
     @Override
-    protected double maxEnergy() {
+    public double maxEnergy() {
         return MAX_ENERGY;
     }
 
     @Override
-    protected double maxAge() {
+    public double maxAge() {
         return MAX_AGE;
     }
 
     @Override
-    protected double adultAge() {
+    public double adultAge() {
         return MAX_AGE * 0.2;
     }
 
     @Override
     public DisplayInformation getInformation() {
-        StringBuilder builder = new StringBuilder(imageKey);
+        StringBuilder builder = new StringBuilder("bear");
         if (age < adultAge()) builder.append("-small");
         return new DisplayInformation(Color.GREEN, builder.toString(), true);
     }

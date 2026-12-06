@@ -137,7 +137,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      * @return The max energy of the rabbit
      */
     @Override
-    protected double maxEnergy() {
+    public double maxEnergy() {
         return Math.max(this.MIN_ENERGY, this.BASE_ENERGY - this.age);
     }
 
@@ -146,7 +146,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      * @return The max age of the rabbit
      */
     @Override
-    protected double maxAge() {
+    public double maxAge() {
         return 50;
     }
 
@@ -155,7 +155,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      * @return The age from which a rabbit is considered an adult.
      */
     @Override
-    protected double adultAge() {
+    public double adultAge() {
         return this.maxAge() * 0.20;
     }
 

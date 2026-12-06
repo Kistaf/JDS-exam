@@ -17,7 +17,6 @@ import java.util.stream.Collectors;
 public abstract class Animal implements Actor {
     protected double age = 0;
     protected double energy;
-    protected String imageKey;
 
     @Override
     public void act(World world) {
@@ -44,8 +43,7 @@ public abstract class Animal implements Actor {
         world.setCurrentLocation(newLocation);
     }
 
-
-    public void performMoveTowardsTarget(World world, Location targetLoc) {
+    protected void performMoveTowardsTarget(World world, Location targetLoc) {
         try {
             Location nextLoc = LocationUtils.computeNextBestTile(world, world.getLocation(this), targetLoc);
             world.move(this, nextLoc);
@@ -63,33 +61,9 @@ public abstract class Animal implements Actor {
         this.energy = Math.min(this.maxEnergy(), this.energy + increaseBy);
     }
 
-    protected abstract double maxEnergy();
-
-    protected abstract double maxAge();
-
-
-    protected abstract double adultAge();
-
     protected void die(World world) {
         world.delete(this);
         spawnCarcass(world, (int) this.maxEnergy(), world.getCurrentLocation());
-    }
-
-    protected void spawnCarcass(World world, int startingEnegy, Location location){
-        if(location == null) return;
-        Carcass carcass = new Carcass(startingEnegy);
-        if (NumberUtils.chancePercentage(20)) {
-            carcass.setInfected();
-        }
-        world.setTile(location, carcass);
-    }
-
-    protected Set<Animal> sameSpeciesNearby(World world, Location location) {
-        Set<Animal> same = new HashSet<>();
-        for (Animal animal : world.getAll(Animal.class, world.getSurroundingTiles(location))) {
-            if (animal != this && animal.getClass() == getClass()) same.add(animal);
-        }
-        return same;
     }
 
     protected Set<Animal> sameSpeciesNearby(World world, Location location, int radius) {
@@ -108,7 +82,20 @@ public abstract class Animal implements Actor {
         return same;
     }
 
+    private void spawnCarcass(World world, int startingEnergy, Location location){
+        if(location == null) return;
+        Carcass carcass = new Carcass(startingEnergy);
+        if (NumberUtils.chancePercentage(20)) {
+            carcass.setInfected();
+        }
+        world.setTile(location, carcass);
+    }
 
+    public abstract double maxEnergy();
+
+    public abstract double maxAge();
+
+    public abstract double adultAge();
 
 
 }

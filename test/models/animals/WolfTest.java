@@ -614,7 +614,7 @@ class WolfTest {
     @Test
     void dieWhenOutsideDen() {
         WolfPack wolfPack = wolf.getBoundPack();
-        wolf.die(world);
+        wolf.performDeath(world);
 
         assertFalse(world.contains(wolf));
         assertFalse(wolfPack.getWolfs().contains(wolf));
@@ -628,7 +628,7 @@ class WolfTest {
         world.setTile(new Location(1,1), wolfDen);
         wolf.performEnterDen(world);
 
-        wolf.die(world);
+        wolf.performDeath(world);
 
         assertFalse(world.contains(wolf));
         assertFalse(wolfPack.getWolfs().contains(wolf));

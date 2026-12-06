@@ -35,7 +35,6 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         boundPack = null;
         energy = MAX_ENERGY * 0.85;
         age = 0;
-        this.imageKey = "wolf";
     }
 
     /**
@@ -48,7 +47,6 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         boundPack.addWolf(this);
         energy = MAX_ENERGY * 0.85;
         age = 0;
-        this.imageKey = "wolf";
     }
 
     /**
@@ -550,10 +548,9 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param world the world in which the wolf exists.
      */
     @Override
-    protected void die(World world) {
-        if (!world.isOnTile(this) && boundPack.getWolfDen() != null) boundPack.getWolfDen().exit(this);
+    protected void performDeath(World world) {
         boundPack.removeWolf(this);
-        super.die(world);
+        super.performDeath(world);
     }
 
     /**
@@ -683,7 +680,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @return 20% of the wolfs max age
      */
     @Override
-    protected double adultAge() {
+    public double adultAge() {
         return this.maxAge() * 0.2;
     }
 
@@ -694,7 +691,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      */
     @Override
     public DisplayInformation getInformation() {
-        StringBuilder builder = new StringBuilder(this.imageKey);
+        StringBuilder builder = new StringBuilder("wolf");
         if (this.age < this.adultAge()) builder.append("-small");
         return new DisplayInformation(Color.GREEN, builder.toString(), true);
     }

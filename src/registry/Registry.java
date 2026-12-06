@@ -20,6 +20,11 @@ import java.util.List;
 
 public class Registry {
 
+    /**
+     * Method called for loading a list of {@link ThemeReaderEntity}'s into a given world
+     * @param world The world in which to load the entities into
+     * @param entities A List of entities which should be loaded into the world
+     */
     public static void load(World world, List<ThemeReaderEntity> entities) {
         for (ThemeReaderEntity entity : entities) {
             if (entity.getName().equalsIgnoreCase("wolf")) {

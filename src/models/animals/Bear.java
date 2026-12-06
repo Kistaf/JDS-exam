@@ -91,7 +91,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         if (distance(world.getLocation(this), preyLocation) <= 1) {
             prey.decreaseEnergy(atkDmg);
             if (prey.energy <= 0) {
-                prey.die(world);
+                prey.performDeath(world);
                 world.setCurrentLocation(world.getLocation(this));
                 performEat(world);
             }
@@ -204,17 +204,17 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     }
 
     @Override
-    public double maxEnergy() {
+    protected double maxEnergy() {
         return MAX_ENERGY;
     }
 
     @Override
-    public double maxAge() {
+    protected double maxAge() {
         return MAX_AGE;
     }
 
     @Override
-    public double adultAge() {
+    protected double adultAge() {
         return MAX_AGE * 0.2;
     }
 

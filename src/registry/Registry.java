@@ -20,7 +20,6 @@ import java.util.List;
 
 public class Registry {
 
-    // Registry manages no state so best approach to just use a static load method
     public static void load(World world, List<ThemeReaderEntity> entities) {
         for (ThemeReaderEntity entity : entities) {
             if (entity.getName().equalsIgnoreCase("wolf")) {

@@ -434,19 +434,19 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     }
 
     @Override
-    public double maxEnergy() {
+    protected double maxEnergy() {
         return MAX_ENERGY;
     }
 
     @Override
-    public double maxAge() {
+    protected double maxAge() {
         return MAX_AGE;
     }
 
     @Override
-    protected void die(World world) {
+    protected void performDeath(World world) {
         boundPack.removeWolf(this);
-        super.die(world);
+        super.performDeath(world);
     }
 
     private Animal getRandomPrey(Set<Animal> preySet){

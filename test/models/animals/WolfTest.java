@@ -62,7 +62,7 @@ class WolfTest {
         setUp(p, w, r);
 
         Wolf wolf = (Wolf) w.getTile(new Location(0,0));
-        wolf.die(w);
+        wolf.performDeath(w);
 
         assertEquals(Carcass.class, w.getTile(new Location(0, 0)).getClass());
         assertFalse(w.getEntities().containsKey(Wolf.class));

@@ -80,6 +80,8 @@ public abstract class Animal implements Actor {
      * @param world The world in which the Animal acts in
      */
     protected void performDeath(World world) {
+        Location currLocation = null;
+        if (world.isOnTile(this)) currLocation = world.getLocation(this);
         world.delete(this);
         spawnCarcass(world, (int) this.maxEnergy(), currLocation);
     }

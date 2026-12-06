@@ -36,6 +36,7 @@ public abstract class Animal implements Actor {
      * @param world The world in which the Animal acts in
      */
     protected void performRandomMove(World world) {
+        world.setCurrentLocation(world.getLocation(this));
         Location newLocation = LocationUtils.randomSurroundingFreeTile(world);
         if (newLocation == null) return;
         world.move(this, newLocation);
@@ -80,7 +81,7 @@ public abstract class Animal implements Actor {
      */
     protected void performDeath(World world) {
         world.delete(this);
-        spawnCarcass(world, (int) this.maxEnergy(), world.getCurrentLocation());
+        spawnCarcass(world, (int) this.maxEnergy(), currLocation);
     }
 
     /**
@@ -163,7 +164,6 @@ public abstract class Animal implements Actor {
     public double getEnergy() {
         return energy;
     }
-
 
     /**
      * Spawn a carcass with a pre-defined starting energy and location

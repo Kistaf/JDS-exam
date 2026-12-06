@@ -18,9 +18,9 @@ public class Main {
 
     public static void main(String[] args) {
         try {
-            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/tf2-1.txt");
+            ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-2ab.txt");
 
-            Program p = new Program(reader.getWorldSize(), 800, 200);
+            Program p = new Program(reader.getWorldSize(), 800, 500);
             World w = p.getWorld();
 
             Registry.load(w, reader.getEntities());

@@ -126,7 +126,6 @@ public class LocationUtils {
     public static Location greedyBest(World world, Location from, Location to) {
         Location best = null;
         double bestDist = Double.MAX_VALUE;
-
         for (Location loc : world.getEmptySurroundingTiles(from)) {
             double dist = dist2(loc, to);
             if (dist < bestDist) {

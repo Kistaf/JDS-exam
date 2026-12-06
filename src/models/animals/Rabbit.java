@@ -125,14 +125,6 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
 
 
     /**
-     * The method returns a rabbits current energy level
-     * @return The energy level of the rabbit
-     */
-    public double getEnergy() {
-        return this.energy;
-    }
-
-    /**
      * The method returns a rabbits max energy based on its current age
      * @return The max energy of the rabbit
      */

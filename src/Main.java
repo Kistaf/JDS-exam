@@ -1,6 +1,7 @@
 import java.awt.*;
 import java.io.IOException;
 
+import models.animals.Animal;
 import registry.Registry;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;

@@ -29,7 +29,6 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         this.territoryCenter = territoryCenter;
         energy = MAX_ENERGY * 0.85;
         age = 0;
-        imageKey = "bear";
     }
 
     @Override
@@ -92,7 +91,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         if (distance(world.getLocation(this), preyLocation) <= 1) {
             prey.decreaseEnergy(atkDmg);
             if (prey.energy <= 0) {
-                prey.die(world);
+                prey.performDeath(world);
                 world.setCurrentLocation(world.getLocation(this));
                 performEat(world);
             }
@@ -221,7 +220,7 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
 
     @Override
     public DisplayInformation getInformation() {
-        StringBuilder builder = new StringBuilder(imageKey);
+        StringBuilder builder = new StringBuilder("bear");
         if (age < adultAge()) builder.append("-small");
         return new DisplayInformation(Color.GREEN, builder.toString(), true);
     }

@@ -72,7 +72,7 @@ public class Registry {
     /**
      * Map a {@link ThemeReaderEntity} entity to an entity object representing the entity
      * @param entity A {@link ThemeReader} entry representing an input line
-     * @return Returns an {@link Object} representing the mapped entity type based
+     * @return Returns an {@link Object} representing the mapped {@link ThemeReaderEntity} entity
      */
     private static Object createEntityObject(ThemeReaderEntity entity) {
         String name = entity.getName();

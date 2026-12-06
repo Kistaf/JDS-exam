@@ -422,7 +422,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     private boolean isPackNearby(World world){
         if(boundPack == null || boundPack.getWolfs().size() == 1) return true;
 
-        Set<Animal> nearbyWolfs = sameSpeciesNearby(world, world.getLocation(this));
+        Set<Animal> nearbyWolfs = sameSpeciesNearby(world, world.getLocation(this), 1);
         if(nearbyWolfs.size() > (boundPack.getWolfs().size() - 1) / 2 || nearbyWolfs.size() >= 3) return true;
         else return false;
     }
@@ -549,6 +549,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      */
     @Override
     protected void performDeath(World world) {
+        if(!world.isOnTile(this) && boundPack.getWolfDen() != null) boundPack.getWolfDen().exit(this);
         boundPack.removeWolf(this);
         super.performDeath(world);
     }

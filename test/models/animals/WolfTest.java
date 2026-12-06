@@ -12,7 +12,6 @@ import registry.Registry;
 import utils.CollectionUtils;
 import utils.LocationUtils;
 import utils.ThemeReader;
-
 import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;

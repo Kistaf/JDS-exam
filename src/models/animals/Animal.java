@@ -38,6 +38,7 @@ public abstract class Animal implements Actor {
     protected abstract void performEat(World world);
 
     protected void performRandomMove(World world) {
+        world.setCurrentLocation(world.getLocation(this));
         Location newLocation = LocationUtils.randomSurroundingFreeTile(world);
         if (newLocation == null) return;
         world.move(this, newLocation);
@@ -71,8 +72,10 @@ public abstract class Animal implements Actor {
     protected abstract double adultAge();
 
     protected void die(World world) {
+        Location currLocation = null;
+        if(world.isOnTile(this)) currLocation = world.getLocation(this);
         world.delete(this);
-        spawnCarcass(world, (int) this.maxEnergy(), world.getCurrentLocation());
+        spawnCarcass(world, (int) this.maxEnergy(), currLocation);
     }
 
     protected void spawnCarcass(World world, int startingEnegy, Location location){

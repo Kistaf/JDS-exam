@@ -93,7 +93,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param world the world in which the wolf needs to act.
      */
     private void performSurfaceDayTasks(World world){
-        boundPack.checkPrayStatus(world);
+        boundPack.updatePrayStatus(world);
         Set<Animal> nearbyTargets = getNearbyAnimals(world);
         Set<Carcass> nearbyCarcasses = getNearbyCarcasses(world);
 
@@ -123,7 +123,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param world the world in which the wolf needs to act.
      */
     private void performSurfaceNightTasks(World world){
-        boundPack.checkPrayStatus(world);
+        boundPack.updatePrayStatus(world);
         Set<Animal> nearbyTargets = getNearbyAnimals(world);
         Set<Carcass> nearbyCarcasses = getNearbyCarcasses(world);
 
@@ -551,8 +551,8 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      */
     @Override
     protected void die(World world) {
-        boundPack.removeWolf(this);
         if (!world.isOnTile(this) && boundPack.getWolfDen() != null) boundPack.getWolfDen().exit(this);
+        boundPack.removeWolf(this);
         super.die(world);
     }
 

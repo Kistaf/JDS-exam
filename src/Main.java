@@ -23,7 +23,11 @@ public class Main {
             Program p = new Program(reader.getWorldSize(), 800, 500);
             World w = p.getWorld();
 
-            Registry.load(w, reader.getEntities());
+            try {
+                Registry.load(w, reader.getEntities());
+            } catch (Exception e) {
+                System.out.println(e.getMessage());
+            }
 
             p.show();
             for (int i = 0; i < 1000; i++) {

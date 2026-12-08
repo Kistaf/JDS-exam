@@ -1,6 +1,5 @@
 package models.animals;
 
-import exceptions.MissingTargetException;
 import interfaces.Consumable;
 import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
@@ -15,7 +14,6 @@ import utils.NumberUtils;
 
 import java.awt.*;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Rabbits are an animal of the world simulation.
@@ -79,7 +77,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         Location currentLoc = world.getLocation(this);
 
         try {
-            if (this.dayMovementTarget == null) throw new MissingTargetException("The DayMovementTarget is null");
+            if (this.dayMovementTarget == null) throw new RuntimeException("The DayMovementTarget is null");
             Location targetLoc = world.getLocation(this.dayMovementTarget);
             Location nextLoc = LocationUtils.computeNextBestTile(world, currentLoc, targetLoc);
             world.move(this, nextLoc);
@@ -113,7 +111,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
         }
 
         try {
-            if (this.nightMovementTarget == null) throw new MissingTargetException("The NightMovementTarget is null");
+            if (this.nightMovementTarget == null) throw new RuntimeException("The NightMovementTarget is null");
             Location targetLoc = world.getLocation(this.nightMovementTarget);
             Location nextLoc = LocationUtils.computeNextBestTile(world, world.getCurrentLocation(), targetLoc);
             world.move(this, nextLoc);

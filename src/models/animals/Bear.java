@@ -15,7 +15,7 @@ import java.util.Set;
 public class Bear extends Animal implements DynamicDisplayInformationProvider {
     private final int atkDmg = 30;
     private final double MAX_ENERGY = 100;
-    private final double MAX_AGE = 500;
+    private final double MAX_AGE = 50;
     private final double SLEEPING_ENERGY = MAX_ENERGY * 0.01;
     private final int TERRITORY_RADIUS = 4;
     private final int SEARCH_RADIUS = 4;

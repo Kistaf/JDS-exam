@@ -30,7 +30,7 @@ public class Main {
             }
 
             p.show();
-            for (int i = 0; i < 1000; i++) {
+            while (w.getEntities().keySet().stream().anyMatch(entity -> entity instanceof Animal)) {
                 p.simulate();
             }
         } catch (IOException e) {

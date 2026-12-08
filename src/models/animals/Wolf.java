@@ -390,6 +390,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
             world.delete(existingNonBlocking);
         }
         else if (world.getNonBlocking(currLocation) instanceof NonBlocking){
+            performMove(world);
             return;
         }
 

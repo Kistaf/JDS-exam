@@ -21,16 +21,27 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     private final int SEARCH_RADIUS = 4;
     private Location territoryCenter;
 
+    /**
+     * Initializes a bear whose territory is determined by its first position on the map.
+     */
     public Bear() {
         this(null);
     }
 
+    /**
+     * Initializes a bear with a given territory center and 85% of its max energy.
+     * @param territoryCenter The center of the territory, or null to use the first position
+     */
     public Bear(Location territoryCenter) {
         this.territoryCenter = territoryCenter;
         energy = MAX_ENERGY * 0.85;
         age = 0;
     }
 
+    /**
+     * Performs the bear's day tasks, including searching for food, hunting and moving within its territory.
+     * @param world The world in which the bear acts
+     */
     @Override
     protected void performDayTasks(World world) {
         if (!world.isOnTile(this)) return;
@@ -73,6 +84,10 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         performMove(world);
     }
 
+    /**
+     * Restores energy at night if the bear is inside its territory. Otherwise moves towards the territory center.
+     * @param world The world in which the bear acts
+     */
     @Override
     protected void performNightTasks(World world) {
         if (!world.isOnTile(this)) return;
@@ -86,6 +101,11 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         }
     }
 
+    /**
+     * Attacks nearby prey or moves towards it. If the prey dies, the bear attempts to eat it.
+     * @param world The world in which the bear hunts
+     * @param prey The animal targeted by the bear
+     */
     private void performHunt(World world, Animal prey) {
         Location preyLocation = world.getLocation(prey);
         if (distance(world.getLocation(this), preyLocation) <= 1) {
@@ -100,6 +120,10 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         }
     }
 
+    /**
+     * Consumes a nearby carcass or ripe berry bush within the territory to restore energy if the bear is not full.
+     * @param world The world in which the bear eats
+     */
     @Override
     protected void performEat(World world) {
         if (energy >= MAX_ENERGY) return;
@@ -118,6 +142,12 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         }
     }
 
+    /**
+     * Finds the closest animal within the search radius and territory, excluding bears.
+     * @param world The world in which to search
+     * @param radius The radius in which to search
+     * @return The closest prey, or null if none is found
+     */
     private Animal findPrey(World world, int radius) {
         Location current = world.getLocation(this);
         Animal closest = null;
@@ -134,6 +164,12 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         return closest;
     }
 
+    /**
+     * Finds the closest carcass within the search radius and territory.
+     * @param world The world in which to search
+     * @param radius The radius in which to search
+     * @return The closest carcass, or null if none is found
+     */
     private Carcass findCarcass(World world, int radius) {
         Location current = world.getLocation(this);
         Carcass closest = null;
@@ -149,6 +185,12 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         return closest;
     }
 
+    /**
+     * Finds the closest ripe berry bush within the search radius and territory.
+     * @param world The world in which to search
+     * @param radius The radius in which to search
+     * @return The closest ripe berry bush, or null if none is found
+     */
     private BerryBush findBerryBush(World world, int radius) {
         Location current = world.getLocation(this);
         BerryBush closest = null;
@@ -164,6 +206,10 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         return closest;
     }
 
+    /**
+     * Moves to a random empty surrounding tile within the territory, with a 5% chance of moving without the territory restriction.
+     * @param world The world in which the bear moves
+     */
     private void performMove(World world) {
         if (NumberUtils.chancePercentage(5)) {
             performRandomMove(world);
@@ -178,6 +224,11 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         }
     }
 
+    /**
+     * Moves to the empty surrounding tile within the territory that is closest to the target.
+     * @param world The world in which the bear moves
+     * @param target The location to move towards
+     */
     private void performTerritoryMove(World world, Location target) {
         Location best = null;
         int bestDistance = Integer.MAX_VALUE;
@@ -195,10 +246,21 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         }
     }
 
+    /**
+     * Checks if a location is within the bear's territory.
+     * @param location The location to check
+     * @return True if the location is within the territory or no center is set, otherwise False
+     */
     private boolean isInsideTerritory(Location location) {
         return territoryCenter == null || distance(territoryCenter, location) <= TERRITORY_RADIUS;
     }
 
+    /**
+     * Computes the grid distance between two locations, allowing diagonal movement.
+     * @param from The original location
+     * @param to The target location
+     * @return The largest absolute difference between the x or y coordinates
+     */
     private int distance(Location from, Location to) {
         return Math.max(Math.abs(from.getX() - to.getX()), Math.abs(from.getY() - to.getY()));
     }
@@ -218,6 +280,10 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         return MAX_AGE * 0.2;
     }
 
+    /**
+     * Determines the image of the bear based on its age.
+     * @return The visual appearance of the bear in the simulation
+     */
     @Override
     public DisplayInformation getInformation() {
         StringBuilder builder = new StringBuilder("bear");

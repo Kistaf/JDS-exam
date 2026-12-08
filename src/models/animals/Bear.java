@@ -1,5 +1,7 @@
 package models.animals;
 
+import enums.Berry;
+import interfaces.Consumable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
@@ -55,9 +57,8 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
         }
 
         if (energy < MAX_ENERGY) {
-            Carcass carcass = findCarcass(world, 1);
-            BerryBush bush = findBerryBush(world, 1);
-            if (carcass != null || bush != null) {
+            Consumable food = findFood(world, 1);
+            if (food != null) {
                 performEat(world);
                 return;
             }
@@ -68,15 +69,9 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
                 return;
             }
 
-            carcass = findCarcass(world, SEARCH_RADIUS);
-            if (carcass != null) {
-                performTerritoryMove(world, world.getLocation(carcass));
-                return;
-            }
-
-            bush = findBerryBush(world, SEARCH_RADIUS);
-            if (bush != null) {
-                performTerritoryMove(world, world.getLocation(bush));
+            food = findFood(world, SEARCH_RADIUS);
+            if (food != null) {
+                performTerritoryMove(world, world.getLocation(food));
                 return;
             }
         }
@@ -128,17 +123,10 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     protected void performEat(World world) {
         if (energy >= MAX_ENERGY) return;
 
-        Carcass carcass = findCarcass(world, 1);
-        if (carcass != null) {
-            increaseEnergy(carcass.getEnergyValue());
-            carcass.consume(world);
-            return;
-        }
-
-        BerryBush bush = findBerryBush(world, 1);
-        if (bush != null) {
-            increaseEnergy(bush.getEnergyValue());
-            bush.consume(world);
+        Consumable food = findFood(world, 1);
+        if (food != null) {
+            increaseEnergy(food.getEnergyValue());
+            food.consume(world);
         }
     }
 
@@ -165,41 +153,22 @@ public class Bear extends Animal implements DynamicDisplayInformationProvider {
     }
 
     /**
-     * Finds the closest carcass within the search radius and territory.
+     * Finds the closest food within the search radius and territory.
      * @param world The world in which to search
      * @param radius The radius in which to search
-     * @return The closest carcass, or null if none is found
+     * @return The closest food, or null if none is found
      */
-    private Carcass findCarcass(World world, int radius) {
+    private Consumable findFood(World world, int radius) {
         Location current = world.getLocation(this);
-        Carcass closest = null;
+        Consumable closest = null;
         int bestDistance = Integer.MAX_VALUE;
-        for (Carcass carcass : world.getAll(Carcass.class, world.getSurroundingTiles(current, radius))) {
-            Location location = world.getLocation(carcass);
+        for (Consumable food : world.getAll(Consumable.class, world.getSurroundingTiles(current, radius))) {
+            if (!food.consumableBy().contains(Bear.class)) continue;
+            if (food instanceof BerryBush && !((BerryBush) food).isRipe()) continue;
+            Location location = world.getLocation(food);
             int distance = distance(current, location);
             if (isInsideTerritory(location) && distance < bestDistance) {
-                closest = carcass;
-                bestDistance = distance;
-            }
-        }
-        return closest;
-    }
-
-    /**
-     * Finds the closest ripe berry bush within the search radius and territory.
-     * @param world The world in which to search
-     * @param radius The radius in which to search
-     * @return The closest ripe berry bush, or null if none is found
-     */
-    private BerryBush findBerryBush(World world, int radius) {
-        Location current = world.getLocation(this);
-        BerryBush closest = null;
-        int bestDistance = Integer.MAX_VALUE;
-        for (BerryBush bush : world.getAll(BerryBush.class, world.getSurroundingTiles(current, radius))) {
-            Location location = world.getLocation(bush);
-            int distance = distance(current, location);
-            if (bush.isRipe() && isInsideTerritory(location) && distance < bestDistance) {
-                closest = bush;
+                closest = food;
                 bestDistance = distance;
             }
         }

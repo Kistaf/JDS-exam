@@ -314,8 +314,8 @@ class BearTest {
     void performEatWhenBothFoodTypesNearby() {
         Carcass carcass = new Carcass(50);
         BlueberryBush bush = new BlueberryBush(3);
-        world.setTile(new Location(5, 6), carcass);
-        world.setTile(new Location(6, 5), bush);
+        world.setTile(new Location(6, 5), carcass);
+        world.setTile(new Location(5, 6), bush);
         for (int i = 0; i < 21; i++) bush.act(world);
         bear.performEat(world);
         assertEquals(90, bear.energy);

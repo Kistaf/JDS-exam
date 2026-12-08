@@ -18,10 +18,18 @@ import java.util.List;
 public class Grass implements Actor, Consumable, NonBlockingDestroyable, DynamicDisplayInformationProvider {
     private double energy;
 
+    /**
+     * Initializes grass with a given amount of energy.
+     * @param initialEnergy The energy received by an animal consuming the grass
+     */
     public Grass(int initialEnergy) {
         this.energy = initialEnergy;
     }
 
+    /**
+     * Attempts to spread grass on each tick during the day.
+     * @param world The world in which the grass acts
+     */
     @Override
     public void act(World world) {
         if (world.isDay()) {
@@ -29,6 +37,10 @@ public class Grass implements Actor, Consumable, NonBlockingDestroyable, Dynamic
         }
     }
 
+    /**
+     * Attempts to spread grass with a 20% chance if grass covers less than 20% of the world.
+     * @param world The world in which the grass spreads
+     */
     private void attemptSpread(World world) {
         // save some memory by limiting how much grass the world can hold.
         double currentGrassAmount = world.getEntities().keySet().stream()
@@ -42,6 +54,10 @@ public class Grass implements Actor, Consumable, NonBlockingDestroyable, Dynamic
         if (success) spread(world);
     }
 
+    /**
+     * Spreads a new grass with 2 energy to a random surrounding tile if it contains no entities.
+     * @param world The world in which the grass spreads
+     */
     public void spread(World world) {
         Location spreadLoc = LocationUtils.randomSurroundingNonBlockingFreeTile(world);
         if (spreadLoc == null) return;
@@ -56,11 +72,19 @@ public class Grass implements Actor, Consumable, NonBlockingDestroyable, Dynamic
         return this.energy;
     }
 
+    /**
+     * Deletes the grass from the world when consumed.
+     * @param world The world in which the grass exists
+     */
     @Override
     public void consume(World world) {
         world.delete(this);
     }
 
+    /**
+     * Specifies which animals are allowed to consume grass.
+     * @return A list containing the Rabbit class
+     */
     @Override
     public List<Object> consumableBy() {
         return List.of(Rabbit.class);

@@ -3,12 +3,17 @@ package models.structures;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
+import models.animals.Wolf;
 import models.plants.Fungi;
 import models.plants.Grass;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import registry.Registry;
+import utils.ThemeReader;
 
+import java.io.IOException;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,6 +27,22 @@ class CarcassTest {
         Program p = new Program(3, 800, 200);
         world = p.getWorld();
         world.setCurrentLocation(new Location(1,1));
+    }
+
+    @Test
+    void placement() throws IOException {
+        ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-1a.txt");
+
+        Program p = new Program(reader.getWorldSize(), 800, 500);
+        world = p.getWorld();
+
+        Registry.load(world, reader.getEntities());
+
+        for(Object object : world.getEntities().keySet()){
+            assertNotNull(world.getEntities().get(object));
+        }
+
+        assertTrue(2 <= world.getEntities().size() && world.getEntities().size() <= 5);
     }
 
     @Test

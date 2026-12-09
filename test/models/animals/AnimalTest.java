@@ -18,6 +18,7 @@ class AnimalTest {
         to test the functionality of the built methods Animal ships
      */
     private Rabbit testAnimal;
+    private Bear testBear;
 
     @BeforeEach
     void setUp() {
@@ -111,6 +112,23 @@ class AnimalTest {
         Location currLocation = world.getLocation(testAnimal);
         testAnimal.performDeath(world);
         assertEquals(Carcass.class, world.getTile(currLocation).getClass());
+    }
+
+    @Test
+    void dieLeavesACarcassWithDifferentEnergy() {
+        Location currLocation = new Location(6, 5);
+        testBear = new Bear(currLocation);
+        world.setCurrentLocation(currLocation);
+        world.setTile(currLocation, testBear);
+
+        testAnimal.performDeath(world);
+        testBear.performDeath(world);
+
+        Carcass rabbitCarcass = (Carcass) world.getTile(new Location(5,5));
+        Carcass bearCarcass = (Carcass) world.getTile(new Location(6,5));
+
+        assertEquals(30, rabbitCarcass.getEnergy());
+        assertEquals(100, bearCarcass.getEnergy());
     }
 
     @Test

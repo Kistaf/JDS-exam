@@ -407,6 +407,7 @@ class WolfTest {
     @Test
     void performMakeDenOnEmptyTile() {
         wolf.performMakeDen(world);
+
         assertEquals(WolfDen.class, world.getNonBlocking(world.getLocation(wolf)).getClass());
     }
 
@@ -414,15 +415,19 @@ class WolfTest {
     void performMakeDenOnNonBlockingDestructableTile() {
         world.setTile(world.getLocation(wolf), new Grass(1));
         wolf.performMakeDen(world);
+
         assertEquals(WolfDen.class, world.getNonBlocking(world.getLocation(wolf)).getClass());
     }
 
     @Test
     void performMakeDenOnNonBlockingTile() {
         WolfDen wolfDen = new WolfDen();
-        world.setTile(world.getLocation(wolf), wolfDen);
+        Location wolfdenLoc = world.getLocation(wolf);
+        world.setTile(wolfdenLoc, wolfDen);
         wolf.performMakeDen(world);
-        assertEquals(wolfDen, world.getNonBlocking(world.getLocation(wolf)));
+
+        assertEquals(wolfDen, world.getNonBlocking(wolfdenLoc));
+        assertNotEquals(wolfdenLoc, world.getLocation(wolf));
     }
 
     @Test

@@ -25,6 +25,23 @@ class FungiTest {
     }
 
     @Test
+    void startingEnergyBasedOnCarcassEnergy(){
+        Carcass carcass0 = new Carcass(50);
+        Carcass carcass1 = new Carcass(100);
+        carcass0.setInfected();
+        carcass1.setInfected();
+        world.setTile(new Location(0,0), carcass0);
+        world.setTile(new Location(1,0), carcass1);
+        carcass0.destroy(world);
+        carcass1.destroy(world);
+        Fungi fungi0 = (Fungi) world.getTile(new Location(0,0));
+        Fungi fungi1 = (Fungi) world.getTile(new Location(1,0));
+
+        assertEquals(40, fungi0.getEnergy());
+        assertEquals(80, fungi1.getEnergy());
+    }
+
+    @Test
     void decreaseEnergyWhenNoCarcassesNearby() {
         fungi = new Fungi(50);
         world.setTile(world.getCurrentLocation(), fungi);

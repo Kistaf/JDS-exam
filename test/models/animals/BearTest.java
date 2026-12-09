@@ -1,5 +1,6 @@
 package models.animals;
 
+import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.plants.berries.BlueberryBush;
@@ -7,6 +8,13 @@ import models.plants.berries.RaspberryBush;
 import models.structures.Carcass;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import registry.Registry;
+import utils.ThemeReader;
+
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,6 +30,27 @@ class BearTest {
         bear = new Bear(center);
         world.setTile(center, bear);
         world.setCurrentLocation(center);
+    }
+
+    @Test
+    void placement() throws IOException {
+        ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-4a.txt");
+
+        Program p = new Program(reader.getWorldSize(), 800, 500);
+        world = p.getWorld();
+
+        Registry.load(world, reader.getEntities());
+
+        Set<Location> map = new HashSet<>();
+        for (int x = 0; x < world.getSize(); x++){
+            for (int y = 0; y < world.getSize(); y++){
+                map.add(new Location(x,y));
+            }
+        }
+
+        List<Bear> bearList = world.getAll(Bear.class, map).stream().toList();
+
+        assertEquals(1, bearList.size());
     }
 
     @Test

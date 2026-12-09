@@ -33,6 +33,8 @@ class RegistryTest {
     void loadLoadsExpectedAmountOfEntities() {
         Location bearPreLocation = new Location(5, 5);
         List<ThemeReaderEntity> entities = new ArrayList<>() {{
+            add(new ThemeReaderEntity("bear", 1, bearPreLocation, null));
+            add(new ThemeReaderEntity("bear", 1, null, null));
             add(new ThemeReaderEntity("rabbit", 1, null, null));
             add(new ThemeReaderEntity("wolf", 2, null, null));
             add(new ThemeReaderEntity("wolf", 3, null, null));
@@ -42,8 +44,6 @@ class RegistryTest {
             add(new ThemeReaderEntity("carcass", 1, null, "fungi"));
             add(new ThemeReaderEntity("carcass", 1, null, null));
             add(new ThemeReaderEntity("berry", 1, null, null));
-            add(new ThemeReaderEntity("bear", 1, bearPreLocation, null));
-            add(new ThemeReaderEntity("bear", 1, null, null));
         }};
 
         Registry.load(world, entities);

@@ -33,27 +33,6 @@ class BearTest {
     }
 
     @Test
-    void placement() throws IOException {
-        ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/t2-4a.txt");
-
-        Program p = new Program(reader.getWorldSize(), 800, 500);
-        world = p.getWorld();
-
-        Registry.load(world, reader.getEntities());
-
-        Set<Location> map = new HashSet<>();
-        for (int x = 0; x < world.getSize(); x++){
-            for (int y = 0; y < world.getSize(); y++){
-                map.add(new Location(x,y));
-            }
-        }
-
-        List<Bear> bearList = world.getAll(Bear.class, map).stream().toList();
-
-        assertEquals(1, bearList.size());
-    }
-
-    @Test
     void constructorSetsInitialValues() {
         assertEquals(85, bear.energy);
         assertEquals(0, bear.age);

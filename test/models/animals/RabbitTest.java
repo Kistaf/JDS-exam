@@ -98,6 +98,53 @@ class RabbitTest {
     }
 
     @Test
+    void canDigHoleOnEmptyTile() {
+        Location currLocation = world.getCurrentLocation();
+        rabbit.digHole(world);
+        assertEquals(RabbitHole.class, world.getNonBlocking(currLocation).getClass());
+    }
+
+    @Test
+    void prioritizesOwnRabbitHoleAtNight() {
+        rabbit.digHole(world);
+        rabbit.exitRabbitHole(world, world.getCurrentLocation());
+        Location tempLoc = new Location(1, 5);
+        world.move(rabbit, tempLoc);
+        world.setCurrentLocation(tempLoc);
+
+        world.setTile(new Location(1, 6), new RabbitHole());
+
+        world.setNight();
+
+        assertEquals(new Location(1, 5), world.getLocation(rabbit));
+        rabbit.act(world);
+        assertEquals(new Location(2, 5), world.getLocation(rabbit));
+        rabbit.act(world);
+        assertEquals(new Location(3, 5), world.getLocation(rabbit));
+        rabbit.act(world);
+        assertEquals(new Location(4, 5), world.getLocation(rabbit));
+    }
+
+    @Test
+    void canOnlyBeBoundToOneRabbitHole() {
+        assertTrue(rabbit.getCanDigHole());
+        rabbit.digHole(world);
+        rabbit.exitRabbitHole(world, world.getCurrentLocation());
+        Location tempLoc = new Location(1, 5);
+        world.move(rabbit, tempLoc);
+        world.setCurrentLocation(tempLoc);
+        assertFalse(rabbit.getCanDigHole());
+    }
+
+    @Test
+    void isRemovedFromTheMapOnDeath() {
+        Location currLoc = world.getCurrentLocation();
+        assertEquals(rabbit, world.getTile(currLoc));
+        rabbit.performDeath(world);
+        assertFalse(world.contains(rabbit));
+    }
+
+    @Test
     void canEnterRabbitHole() {
         RabbitHole hole = new RabbitHole();
         Location rabbitLoc = world.getLocation(rabbit);

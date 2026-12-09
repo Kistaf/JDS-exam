@@ -236,7 +236,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     /**
      * Checks if a rabbit is standing on top of a rabbit hole at its current location
      * @param world The world in which the rabbit acts
-     * @return True if the rabbit is standing on a rabbit hole at the current location, False otherwise.
+     * @return True, if the rabbit is standing on a rabbit hole at the current location, False otherwise.
      */
     public boolean isStandingOnRabbitHole(World world) {
         Location currentLoc = world.getLocation(this);
@@ -249,6 +249,14 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
     public void sleep() {
         double regainedEnergy = this.getSleepingEnergyRegainValue();
         this.increaseEnergy(regainedEnergy);
+    }
+
+    /**
+     * Checks if the rabbit can dig a {@link RabbitHole}
+     * @return True, if the rabbit is able to dig a hole, otherwise False
+     */
+    public boolean getCanDigHole() {
+        return this.boundRabbitHole == null;
     }
 
     /**
@@ -282,7 +290,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
             return true;
         }
 
-        if (this.boundRabbitHole == null && NumberUtils.chancePercentage(10)) {
+        if (getCanDigHole() && NumberUtils.chancePercentage(10)) {
             this.attemptRabbitHoleDigging(world);
             return this.boundRabbitHole != null;
         }

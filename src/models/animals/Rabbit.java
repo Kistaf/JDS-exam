@@ -304,7 +304,7 @@ public class Rabbit extends Animal implements DynamicDisplayInformationProvider 
      * @param world The world in which the rabbit acts
      */
     private void attemptRabbitHoleDigging(World world) {
-        boolean shouldDig = NumberUtils.chancePercentage(40);
+        boolean shouldDig = NumberUtils.chancePercentage(75);
         if (!shouldDig) return;
         this.digHole(world);
     }

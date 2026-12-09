@@ -3,15 +3,8 @@ import java.io.IOException;
 
 import models.animals.Animal;
 import registry.Registry;
-import itumulator.executable.DisplayInformation;
 import itumulator.executable.Program;
 import itumulator.world.World;
-import models.animals.Rabbit;
-import models.animals.Wolf;
-import models.plants.Grass;
-import models.structures.RabbitHole;
-import models.structures.Carcass;
-import models.structures.WolfDen;
 import utils.ThemeReader;
 
 public class Main {

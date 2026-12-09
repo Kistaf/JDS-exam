@@ -7,6 +7,7 @@ import models.animals.*;
 import models.plants.Grass;
 import models.plants.berries.BerryBush;
 import models.structures.Carcass;
+import models.structures.RabbitHole;
 import models.utils.ThemeReaderEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,7 @@ class RegistryTest {
             add(new ThemeReaderEntity("wolf", 3, null, null));
             add(new ThemeReaderEntity("wolf", 1, null, null));
             add(new ThemeReaderEntity("grass", 1, null, null));
+            add(new ThemeReaderEntity("burrow", 2, null, null));
             add(new ThemeReaderEntity("carcass", 1, null, "fungi"));
             add(new ThemeReaderEntity("carcass", 1, null, null));
             add(new ThemeReaderEntity("berry", 1, null, null));
@@ -51,13 +53,14 @@ class RegistryTest {
         Set<Carcass> carcasses = CollectionUtils.allEntitiesOfType(world, Carcass.class);
         Set<BerryBush> berryBushes = CollectionUtils.allEntitiesOfType(world, BerryBush.class);
         Set<Grass> grass = CollectionUtils.allEntitiesOfType(world, Grass.class);
+        Set<RabbitHole> rabbitHoles = CollectionUtils.allEntitiesOfType(world, RabbitHole.class);
 
         Set<WolfPack> wolfpacks = world.getEntities().keySet().stream()
                 .filter(Wolf.class::isInstance)
                 .map(wolf -> ((Wolf) wolf).getBoundPack())
                 .collect(Collectors.toSet());
 
-        assertEquals(13, world.getEntities().size());
+        assertEquals(15, world.getEntities().size());
         assertEquals(3, wolfpacks.size());
         assertEquals(6, wolfpacks.stream().mapToInt(w -> w.getWolfs().size()).sum());
         assertEquals(2, bears.size());
@@ -67,6 +70,7 @@ class RegistryTest {
         assertEquals(1, carcasses.stream().filter(Carcass::isInfected).collect(Collectors.toSet()).size());
         assertEquals(1, berryBushes.size());
         assertEquals(1, grass.size());
+        assertEquals(2, rabbitHoles.size());
     }
 
     @Test

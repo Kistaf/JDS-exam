@@ -26,8 +26,10 @@ class ThemeReaderTest {
 
     @Test
     void parseEntityCorrectlyHandlesVariantEntity() {
-        ThemeReaderEntity parsed = themeReader.parseEntity("rabbit fungi 1", new Random());
-        assertEquals("fungi", parsed.getVariant());
+        ThemeReaderEntity parsed1 = themeReader.parseEntity("rabbit cordyceps 1", new Random());
+        ThemeReaderEntity parsed2 = themeReader.parseEntity("fungi carcass 1", new Random());
+        assertEquals("cordyceps", parsed1.getVariant());
+        assertEquals("fungi", parsed2.getVariant());
     }
 
     @Test

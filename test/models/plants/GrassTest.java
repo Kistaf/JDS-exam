@@ -1,12 +1,17 @@
 package models.plants;
 
+import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
+import models.animals.Animal;
 import models.animals.Rabbit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import registry.Registry;
 import utils.CollectionUtils;
+import utils.ThemeReader;
 
+import java.io.IOException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,6 +28,32 @@ class GrassTest {
         grass = new Grass(10);
         world.setTile(location, grass);
         world.setCurrentLocation(location);
+    }
+
+    @Test
+    void placement() throws IOException {
+        ThemeReader reader = new ThemeReader("resources/tema/tema1/week-1/t1-1a.txt");
+
+        Program p = new Program(reader.getWorldSize(), 800, 500);
+        world = p.getWorld();
+
+        Registry.load(world, reader.getEntities());
+
+        assertTrue(3 <= world.getEntities().size());
+
+        for(Object object : world.getEntities().keySet()){
+            assertNotNull(world.getEntities().get(object));
+            assertEquals(Grass.class, object.getClass());
+        }
+    }
+
+    @Test
+    void animalOnSameLocation(){
+        Animal testAnimal = new Rabbit();
+        world.setTile(location, testAnimal);
+
+        assertSame(grass, world.getNonBlocking(location));
+        assertSame(testAnimal, world.getTile(location));
     }
 
     @Test

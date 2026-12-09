@@ -38,11 +38,11 @@ class CarcassTest {
 
         Registry.load(world, reader.getEntities());
 
+        assertTrue(2 <= world.getEntities().size() && world.getEntities().size() <= 5);
+
         for(Object object : world.getEntities().keySet()){
             assertNotNull(world.getEntities().get(object));
         }
-
-        assertTrue(2 <= world.getEntities().size() && world.getEntities().size() <= 5);
     }
 
     @Test

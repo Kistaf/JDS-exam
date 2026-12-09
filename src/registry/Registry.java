@@ -16,6 +16,7 @@ import utils.LocationUtils;
 import utils.NumberUtils;
 import utils.ThemeReader;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -49,6 +50,7 @@ public class Registry {
      * @param entities A List of {@link ThemeReader} entries representing input lines mapped to {@link ThemeReaderEntity}'s
      */
     public static void load(World world, List<ThemeReaderEntity> entities) {
+
         for (ThemeReaderEntity entity : entities) {
             loadEntity(world, entity);
         }

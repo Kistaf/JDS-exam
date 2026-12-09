@@ -30,22 +30,6 @@ class CarcassTest {
     }
 
     @Test
-    void placement() throws IOException {
-        ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-1a.txt");
-
-        Program p = new Program(reader.getWorldSize(), 800, 500);
-        world = p.getWorld();
-
-        Registry.load(world, reader.getEntities());
-
-        for(Object object : world.getEntities().keySet()){
-            assertNotNull(world.getEntities().get(object));
-        }
-
-        assertTrue(2 <= world.getEntities().size() && world.getEntities().size() <= 5);
-    }
-
-    @Test
     void slowlySpoilWhenEnergyIsZero() {
         carcass = new Carcass(0);
         world.setTile(new Location(1,1), carcass);

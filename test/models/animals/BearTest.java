@@ -3,6 +3,7 @@ package models.animals;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
+import models.plants.Grass;
 import models.plants.berries.BlueberryBush;
 import models.plants.berries.RaspberryBush;
 import models.structures.Carcass;
@@ -319,14 +320,26 @@ class BearTest {
     }
 
     @Test
-    void performEatWhenBothFoodTypesNearby() {
+    void performEatWhenFoodTypesNearby() {
         double priorEnergy = bear.getEnergy();
         Carcass carcass = new Carcass(50);
         BlueberryBush bush = new BlueberryBush(3);
+        Grass grass = new Grass(2);
         world.setTile(new Location(6, 5), carcass);
         world.setTile(new Location(6, 6), bush);
+        world.setTile(new Location(5, 6), grass);
         for (int i = 0; i < 21; i++) bush.act(world);
         bear.performEat(world);
         assertTrue(bear.getEnergy() > priorEnergy);
+    }
+
+    @Test
+    void performEatOnGrass() {
+        double priorEnergy = bear.getEnergy();
+        Grass grass = new Grass(2);
+        world.setTile(new Location(5, 6), grass);
+        bear.performEat(world);
+        assertFalse(world.contains(grass));
+        assertEquals(priorEnergy + grass.getEnergyValue(), bear.getEnergy());
     }
 }

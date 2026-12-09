@@ -8,6 +8,7 @@ import itumulator.simulator.Actor;
 import itumulator.world.Location;
 import itumulator.world.NonBlocking;
 import itumulator.world.World;
+import models.animals.Bear;
 import models.animals.Rabbit;
 import utils.LocationUtils;
 import utils.NumberUtils;
@@ -87,7 +88,7 @@ public class Grass implements Actor, Consumable, NonBlockingDestroyable, Dynamic
      */
     @Override
     public List<Object> consumableBy() {
-        return List.of(Rabbit.class);
+        return List.of(Rabbit.class, Bear.class);
     }
 
     @Override

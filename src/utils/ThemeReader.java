@@ -60,6 +60,8 @@ public class ThemeReader {
             }
         }
 
+        // sort list such that entities with a predefined location has first-priority at placement.
+        parsedEntities.sort(Comparator.comparing(entity -> entity.getLocation() == null));
         this.entities = parsedEntities;
     }
 

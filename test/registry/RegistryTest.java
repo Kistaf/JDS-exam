@@ -38,4 +38,14 @@ class RegistryTest {
         Registry.load(world, new ArrayList<>());
         assertEquals(0, world.getEntities().size());
     }
+
+    @Test
+    void loadThrowsOnInvalidEntries() {
+        List<ThemeReaderEntity> entities = new ArrayList<>() {{
+            add(new ThemeReaderEntity("invalid-entry-1", 5, null, null));
+            add(new ThemeReaderEntity("invalid-entry-2", 2, null, null));
+            add(new ThemeReaderEntity("grass", 1, null, null));
+        }};
+        assertThrows(IllegalArgumentException.class, () -> Registry.load(world, entities));
+    }
 }

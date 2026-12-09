@@ -1,5 +1,6 @@
 package models.animals;
 
+import interfaces.Consumable;
 import interfaces.NonBlockingDestroyable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
@@ -93,7 +94,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     private void performSurfaceDayTasks(World world){
         boundPack.updatePrayStatus(world);
         Set<Animal> nearbyTargets = getNearbyAnimals(world);
-        Set<Carcass> nearbyCarcasses = getNearbyCarcasses(world);
+        Set<Consumable> nearbyFoods = getNearbyFoods(world);
 
         if(preyExists() && isPreyOnMap(world)){
             performHunt(world);
@@ -101,11 +102,11 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         else if(!nearbyTargets.isEmpty() && isPackNearby(world)){
             performAttack(nearbyTargets);
         }
-        else if(isHungry() && !nearbyCarcasses.isEmpty() && isPackNearby(world)){
+        else if(isHungry() && !nearbyFoods.isEmpty() && isPackNearby(world)){
             performEat(world);
         }
-        else if(isHungry() && nearbyCarcasses.isEmpty() && isPackNearby(world)){
-            performLookForCarcass(world);
+        else if(isHungry() && nearbyFoods.isEmpty() && isPackNearby(world)){
+            performLookForFood(world);
         }
         else if(nearbyTargets.isEmpty()){
             performLookForAnimals(world);
@@ -123,7 +124,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
     private void performSurfaceNightTasks(World world){
         boundPack.updatePrayStatus(world);
         Set<Animal> nearbyTargets = getNearbyAnimals(world);
-        Set<Carcass> nearbyCarcasses = getNearbyCarcasses(world);
+        Set<Consumable> nearbyFoods = getNearbyFoods(world);
 
         if(needsSleep() || canReproduce()) {
             performReturnToDen(world);
@@ -134,11 +135,11 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
         else if(!nearbyTargets.isEmpty() && isPackNearby(world)){
             performAttack(nearbyTargets);
         }
-        else if(isHungry() && !nearbyCarcasses.isEmpty() && isPackNearby(world)){
+        else if(isHungry() && !nearbyFoods.isEmpty() && isPackNearby(world)){
             performEat(world);
         }
-        else if(isHungry() && nearbyCarcasses.isEmpty() && isPackNearby(world)){
-            performLookForCarcass(world);
+        else if(isHungry() && nearbyFoods.isEmpty() && isPackNearby(world)){
+            performLookForFood(world);
         }
         else if(nearbyTargets.isEmpty() && isPackNearby(world)){
             performLookForAnimals(world);
@@ -208,11 +209,11 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      *
      * @param world the world in which the wolf needs to act.
      */
-    private void performLookForCarcass(World world){
-        Carcass targetCarcass = detectCarcass(world, 3);
+    private void performLookForFood(World world){
+        Consumable targetFood = detectFoods(world, 3);
 
-        if(targetCarcass != null){
-            performMoveTowardsTarget(world, world.getLocation(targetCarcass));
+        if(targetFood != null){
+            performMoveTowardsTarget(world, world.getLocation(targetFood));
         }
         else {
             performMove(world);
@@ -221,12 +222,12 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
 
     @Override
     protected void performEat(World world) {
-        Set<Carcass> carcasses = getNearbyCarcasses(world);
-        Carcass carcass = CollectionUtils.randomSetElement(carcasses);
-        if(carcass == null) return;
+        Set<Consumable> foods = getNearbyFoods(world);
+        Consumable food = CollectionUtils.randomSetElement(foods);
+        if(food == null) return;
 
-        increaseEnergy(carcass.getEnergyValue());
-        carcass.consume(world);
+        increaseEnergy(food.getEnergyValue());
+        food.consume(world);
     }
 
     /**
@@ -389,6 +390,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
             world.delete(existingNonBlocking);
         }
         else if (world.getNonBlocking(currLocation) instanceof NonBlocking){
+            performMove(world);
             return;
         }
 
@@ -508,8 +510,8 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param radius the radius in which to search.
      * @return a random nearby carcass.
      */
-    private Carcass detectCarcass(World world, int radius){
-        return CollectionUtils.randomSetElement(getNearbyCarcasses(world, radius));
+    private Carcass detectFoods(World world, int radius){
+        return CollectionUtils.randomSetElement(getNearbyFoods(world, radius));
     }
 
     /**
@@ -611,16 +613,13 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param world the world in which the wolf exists and where to search from.
      * @return a set of carcasses.
      */
-    private Set<Carcass> getNearbyCarcasses(World world){
+    private Set<Consumable> getNearbyFoods(World world){
         if(!world.isOnTile(this)) return null;
-
-        Set<Carcass> carcasses = new HashSet<>();
-
-        for (Carcass carcass : world.getAll(Carcass.class, world.getSurroundingTiles(world.getLocation(this)))) {
-            carcasses.add(carcass);
+        Set<Consumable> foods = new HashSet<>();
+        for (Consumable food : world.getAll(Consumable.class, world.getSurroundingTiles(world.getLocation(this)))) {
+            if (food.consumableBy().contains(Wolf.class)) foods.add(food);
         }
-
-        return carcasses;
+        return foods;
     }
 
     /**
@@ -630,7 +629,7 @@ public class Wolf extends Animal implements DynamicDisplayInformationProvider {
      * @param radius the radius in which to search.
      * @return a set of carcasses.
      */
-    private Set<Carcass> getNearbyCarcasses(World world, int radius){
+    private Set<Carcass> getNearbyFoods(World world, int radius){
         Set<Carcass> carcasses = new HashSet<>();
 
         for (Carcass carcass : world.getAll(Carcass.class, world.getSurroundingTiles(world.getLocation(this), radius))) {

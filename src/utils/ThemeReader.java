@@ -2,6 +2,7 @@ package utils;
 
 import itumulator.world.Location;
 import models.utils.ThemeReaderEntity;
+import registry.Registry;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,22 +16,6 @@ public class ThemeReader {
 
     private static final Pattern RANGE_PATTERN = Pattern.compile("(\\d+)-(\\d+)");
     private static final Pattern LOCATION_PATTERN = Pattern.compile("\\((\\d+),(\\d+)\\)");
-
-    private static final Set<String> ENTITIES = Set.of(
-            "grass",
-            "rabbit",
-            "burrow",
-            "carcass",
-            "wolf",
-            "bear",
-            "berry"
-    );
-
-    private static final Set<String> VARIANTS = Set.of(
-            "fungi",
-            "cordyceps"
-    );
-
 
     /**
      * Initialize a ThemeReader with a string path pointing at a file to parse into entities
@@ -115,15 +100,15 @@ public class ThemeReader {
         // no variant
         if (nameAndVariant.length == 1) {
             name = nameAndVariant[0].toLowerCase();
-            if (!ENTITIES.contains(name)) {
+            if (!Registry.ENTITIES.contains(name)) {
                 throw new IllegalArgumentException("Entity is not in the register: " + name);
             }
         } else if (nameAndVariant.length == 2) { // variants also in input file
             String first = nameAndVariant[0].toLowerCase();
             String second = nameAndVariant[1].toLowerCase();
 
-            boolean firstIsEntity = ENTITIES.contains(first) && VARIANTS.contains(second);
-            boolean secondIsEntity = VARIANTS.contains(first) && ENTITIES.contains(second);
+            boolean firstIsEntity = Registry.ENTITIES.contains(first) && Registry.VARIANTS.contains(second);
+            boolean secondIsEntity = Registry.VARIANTS.contains(first) && Registry.ENTITIES.contains(second);
 
             if (firstIsEntity == secondIsEntity) { // something went wrong
                 throw new IllegalArgumentException("Failed to interpret name & variant");

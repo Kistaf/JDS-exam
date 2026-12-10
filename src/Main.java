@@ -14,11 +14,9 @@ public class Main {
      */
     static void main() {
         try {
-            ThemeReader reader = new ThemeReader("resources/tema/tema1/week-1/t1-2cde.txt");
-//            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/tf2-1.txt");
-//            ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-2ab.txt");
+            ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-2ab.txt");
 
-            Program p = new Program(reader.getWorldSize(), 800, 500);
+            Program p = new Program(reader.getWorldSize(), 1200, 1200);
             World w = p.getWorld();
 
             try {

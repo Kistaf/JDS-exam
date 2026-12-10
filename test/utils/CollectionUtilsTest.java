@@ -1,7 +1,6 @@
 package utils;
 
 import itumulator.executable.Program;
-import itumulator.world.Location;
 import itumulator.world.World;
 import models.animals.Rabbit;
 import models.plants.Grass;

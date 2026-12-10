@@ -1,6 +1,5 @@
 package models.animals;
 
-import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.plants.Grass;
@@ -9,13 +8,6 @@ import models.plants.berries.RaspberryBush;
 import models.structures.Carcass;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import registry.Registry;
-import utils.ThemeReader;
-
-import java.io.IOException;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -1,13 +1,11 @@
 package models.animals;
 
-import enums.Berry;
 import interfaces.Consumable;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.plants.berries.BerryBush;
-import models.structures.Carcass;
 import utils.CollectionUtils;
 import utils.NumberUtils;
 

@@ -3,17 +3,12 @@ package models.structures;
 import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
-import models.animals.Wolf;
 import models.plants.Fungi;
 import models.plants.Grass;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import registry.Registry;
-import utils.ThemeReader;
 
-import java.io.IOException;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;

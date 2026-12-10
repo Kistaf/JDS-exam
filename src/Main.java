@@ -1,7 +1,6 @@
 import java.awt.*;
 import java.io.IOException;
 
-import models.animals.Animal;
 import registry.Registry;
 import itumulator.executable.Program;
 import itumulator.world.World;
@@ -16,7 +15,7 @@ public class Main {
         try {
             ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-2ab.txt");
 
-            Program p = new Program(reader.getWorldSize(), 1200, 1200);
+            Program p = new Program(reader.getWorldSize(), 800, 800);
             World w = p.getWorld();
 
             try {
@@ -27,7 +26,8 @@ public class Main {
             }
 
             p.show();
-            while (w.getEntities().keySet().stream().anyMatch(entity -> entity instanceof Animal)) {
+
+            for (int i = 0; i < 1000; i++) {
                 p.simulate();
             }
         } catch (IOException e) {

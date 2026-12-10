@@ -5,7 +5,6 @@ import itumulator.executable.Program;
 import itumulator.world.Location;
 import itumulator.world.World;
 import models.animals.Bear;
-import models.animals.Rabbit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

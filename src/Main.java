@@ -9,9 +9,14 @@ import utils.ThemeReader;
 
 public class Main {
 
-    public static void main(String[] args) {
+    /**
+     * Entry point for the program & simulation
+     */
+    static void main() {
         try {
-            ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-2ab.txt");
+            ThemeReader reader = new ThemeReader("resources/tema/tema1/week-1/t1-2cde.txt");
+//            ThemeReader reader = new ThemeReader("resources/tema/tema2/week-2/tf2-1.txt");
+//            ThemeReader reader = new ThemeReader("resources/tema/tema3/week-3/t3-2ab.txt");
 
             Program p = new Program(reader.getWorldSize(), 800, 500);
             World w = p.getWorld();
@@ -20,6 +25,7 @@ public class Main {
                 Registry.load(w, reader.getEntities());
             } catch (Exception e) {
                 System.out.println(e.getMessage());
+                System.exit(1);
             }
 
             p.show();
